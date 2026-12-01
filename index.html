@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RHYTHM BATTLE ONLINE - 4人対戦リズムゲーム</title>
+  <style>
+    :root {
+      --bg-dark: #0f1221;
+      --bg-card: #1a1f36;
+      --bg-panel: #242b49;
+      --accent-don: #ff4757;
+      --accent-don-glow: rgba(255, 71, 87, 0.5);
+      --accent-ka: #1e90ff;
+      --accent-ka-glow: rgba(30, 144, 255, 0.5);
+      --accent-gold: #ffd32a;
+      --accent-green: #2ed573;
+      --text-main: #f1f2f6;
+      --text-muted: #a4b0be;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      background: radial-gradient(circle at top, #1e2542 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--accent-don), var(--accent-gold), var(--accent-ka));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* フォーム・ボタン */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-ka);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4757, #ff6b81);
+      box-shadow: 0 4px 15px var(--accent-don-glow);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #1e90ff, #3742fa);
+      box-shadow: 0 4px 15px var(--accent-ka-glow);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #2ed573, #1eae60);
+      box-shadow: 0 4px 15px rgba(46, 213, 115, 0.4);
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .lobby-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lobby-box {
+      background: var(--bg-panel);
+      padding: 18px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .error-msg {
+      color: #ff6b81;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    /* 待機室 */
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .room-id-badge {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--accent-gold);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent-gold);
+    }
+
+    .settings-panel {
+      background: var(--bg-panel);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .setting-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bar-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bar-btn.active {
+      border-color: var(--accent-gold);
+      background: rgba(255, 211, 42, 0.2);
+      color: var(--accent-gold);
+    }
+
+    .bar-btn:disabled {
+      cursor: default;
+      opacity: 0.8;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-gold);
+    }
+
+    .player-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .player-slot {
+      background: var(--bg-panel);
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .player-slot.empty {
+      opacity: 0.4;
+      border-style: dashed;
+    }
+
+    .host-tag {
+      font-size: 0.7rem;
+      background: var(--accent-gold);
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+      margin-left: 6px;
+    }
+
+    /* ゲーム画面 */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .hud-player {
+      background: var(--bg-panel);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .hud-player.is-parent {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 12px rgba(255, 211, 42, 0.25);
+    }
+
+    .hud-player.is-dead {
+      opacity: 0.4;
+      filter: grayscale(1);
+    }
+
+    .hud-name {
+      font-size: 0.85rem;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .role-badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .role-parent {
+      background: var(--accent-gold);
+      color: #000;
+    }
+
+    .role-child {
+      background: var(--accent-ka);
+      color: #fff;
+    }
+
+    .hearts {
+      margin-top: 4px;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      color: var(--accent-don);
+    }
+
+    /* フェーズ案内・メトロノーム視覚表示 */
+    .phase-banner {
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .phase-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .phase-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .metronome-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 12px 0;
+    }
+
+    .beat-lamps {
+      display: flex;
+      gap: 10px;
+    }
+
+    .beat-lamp {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #121629;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--text-muted);
+      transition: transform 0.06s, background 0.06s;
+    }
+
+    .beat-lamp.active {
+      background: var(--accent-green);
+      color: #000;
+      border-color: #fff;
+      transform: scale(1.18);
+      box-shadow: 0 0 14px rgba(46, 213, 115, 0.7);
+    }
+
+    .beat-lamp.active-pi {
+      background: var(--accent-gold);
+      color: #000;
+      border-color: #fff;
+      transform: scale(1.25);
+      box-shadow: 0 0 18px rgba(255, 211, 42, 0.9);
+    }
+
+    .bar-counter-badge {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: var(--accent-gold);
+    }
+
+    /* 太鼓レーンCanvas */
+    .lane-wrapper {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      background: #111528;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid #2f3861;
+      margin-bottom: 16px;
+    }
+
+    canvas#rhythmCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .judge-popup {
+      position: absolute;
+      left: 72px;
+      top: 12px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .judge-popup.show {
+      opacity: 1;
+      transform: translateY(-6px);
+    }
+
+    /* ドラム入力ボタン */
+    .drum-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .drum-btn {
+      height: 110px;
+      border-radius: 16px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.05s, filter 0.05s;
+    }
+
+    .drum-btn span.key-hint {
+      font-size: 0.75rem;
+      font-weight: normal;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .drum-don {
+      background: radial-gradient(circle, #ff6b81 0%, var(--accent-don) 100%);
+      box-shadow: 0 6px 20px var(--accent-don-glow);
+    }
+
+    .drum-ka {
+      background: radial-gradient(circle, #70a1ff 0%, var(--accent-ka) 100%);
+      box-shadow: 0 6px 20px var(--accent-ka-glow);
+    }
+
+    .drum-btn.pressed {
+      transform: scale(0.94);
+      filter: brightness(1.3);
+    }
+
+    .drum-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ターン結果・最終結果オーバーレイ */
+    .result-box {
+      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .winner-banner {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(255, 211, 42, 0.2), rgba(255, 71, 87, 0.2));
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. トップ（ロビー）画面 -->
+    <div id="screenLobby" class="card">
+      <h1>RHYTHM BATTLE</h1>
+      <p class="subtitle">最大4人同時・ターン制オンラインリズム対戦</p>
+
+      <div class="form-group">
+        <label for="playerNameInput">プレイヤー名</label>
+        <input type="text" id="playerNameInput" maxlength="12" placeholder="名前を入力（未入力なら自動設定）" />
+      </div>
+
+      <div class="lobby-grid">
+        <div class="lobby-box">
+          <div>
+            <h3 style="margin-top:0;">新しく部屋を作る</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+              対戦IDを発行し、小節数やBPMを設定して友達を招待します。
+            </p>
+          </div>
+          <button id="btnCreateRoom" class="btn btn-primary">部屋を作る</button>
+        </div>
+
+        <div class="lobby-box">
+          <div>
+            <h3 style="margin-top:0;">部屋に入る</h3>
+            <div class="form-group" style="margin-bottom:10px;">
+              <input type="text" id="roomIdInput" maxlength="6" placeholder="対戦IDを入力 (例: A7K2P)" style="text-transform:uppercase; text-align:center; font-weight:bold; letter-spacing:2px;" />
+            </div>
+          </div>
+          <button id="btnJoinRoom" class="btn btn-secondary">部屋に入る</button>
+        </div>
+      </div>
+      <div id="lobbyError" class="error-msg"></div>
+    </div>
+
+    <!-- 2. 待機画面 -->
+    <div id="screenWaiting" class="card hidden">
+      <div class="room-header">
+        <div>
+          <span style="font-size:0.8rem; color:var(--text-muted); display:block;">対戦ID（このIDを共有）</span>
+          <span id="displayRoomId" class="room-id-badge">-----</span>
+          <button id="btnCopyId" class="btn btn-secondary btn-small" style="margin-left:8px;">コピー</button>
+        </div>
+        <button id="btnLeaveRoom" class="btn btn-small" style="background:#474f70;">退出</button>
+      </div>
+
+      <div class="settings-panel">
+        <div style="font-weight:bold; margin-bottom:10px; color:var(--accent-gold);">
+          ルール設定 <span id="hostSettingNote" style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">（部屋の作成者が変更可能）</span>
+        </div>
+        <div class="setting-row">
+          <span>小節数（1〜4小節）</span>
+          <div class="bar-selector" id="barSelector">
+            <button class="bar-btn" data-bars="1">1</button>
+            <button class="bar-btn active" data-bars="2">2</button>
+            <button class="bar-btn" data-bars="3">3</button>
+            <button class="bar-btn" data-bars="4">4</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>BPM: <strong id="bpmValueDisplay" style="color:var(--accent-gold);">120</strong></span>
+          <input type="range" id="bpmSlider" min="72" max="180" value="120" />
+        </div>
+      </div>
+
+      <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">
+        参加プレイヤー（<span id="playerCountDisplay">1</span> / 4人）
+      </div>
+      <div id="waitingPlayerList" class="player-list"></div>
+
+      <button id="btnStartGame" class="btn btn-success" disabled>2人以上揃うと開始できます</button>
+    </div>
+
+    <!-- 3. ゲーム対戦画面 -->
+    <div id="screenGame" class="card hidden">
+      <div id="gameHud" class="status-bar"></div>
+
+      <div class="phase-banner">
+        <div id="phaseTitle" class="phase-title">準備中...</div>
+        <div id="phaseSub" class="phase-sub">まもなく開始します</div>
+
+        <div class="metronome-bar">
+          <div class="bar-counter-badge" id="barProgressDisplay">待機</div>
+          <div class="beat-lamps">
+            <div class="beat-lamp" id="lamp1">1</div>
+            <div class="beat-lamp" id="lamp2">2</div>
+            <div class="beat-lamp" id="lamp3">3</div>
+            <div class="beat-lamp" id="lamp4">4</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane-wrapper">
+        <canvas id="rhythmCanvas" width="760" height="170"></canvas>
+        <div id="judgePopup" class="judge-popup">良！</div>
+      </div>
+
+      <div id="turnResultArea" class="result-box hidden"></div>
+
+      <div id="drumControlArea" class="drum-controls">
+        <button id="btnDon" class="drum-btn drum-don" disabled>
+          ドン！（赤）
+          <span class="key-hint">[F] / [J] / [Space]</span>
+        </button>
+        <button id="btnKa" class="drum-btn drum-ka" disabled>
+          カッ！（青）
+          <span class="key-hint">[D] / [K]</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. 最終結果画面 -->
+    <div id="screenGameOver" class="card hidden">
+      <div class="winner-banner">
+        <div style="font-size:0.9rem; color:var(--accent-gold); font-weight:bold;">GAME SET!</div>
+        <h2 id="winnerText" style="margin:8px 0; font-size:1.8rem;">勝者: ---</h2>
+        <div id="loserText" style="font-size:0.9rem; color:var(--text-muted);"></div>
+      </div>
+
+      <div id="finalRankingList" class="result-box" style="margin-bottom:18px;"></div>
+
+      <button id="btnBackToWaiting" class="btn btn-primary">待機部屋に戻る</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      update,
+      remove,
+      onValue,
+      onDisconnect,
+      off
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    // 指定されたFirebase設定
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOJMMM9mlLPv-v-FY38NgyEn197HfuNz8",
+      authDomain: "project-3274200529122638548.firebaseapp.com",
+      databaseURL: "https://project-3274200529122638548-default-rtdb.firebaseio.com",
+      projectId: "project-3274200529122638548",
+      storageBucket: "project-3274200529122638548.firebasestorage.app",
+      messagingSenderId: "307664229113",
+      appId: "1:307664229113:web:16ee2a24d071635adc4828"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ==========================================
+    // サウンドエンジン (Web Audio API)
+    // ==========================================
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    // メトロノーム音 (1,2,3拍はクリック、4拍目は「ピ！」音)
+    function playMetronomeSound(beatInBar, isCountIn = false) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (beatInBar === 4 && isCountIn) {
+        // 4拍目の合図音「ピ！」
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1480, now);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else {
+        // 通常の拍子音 (1拍目は少し高め)
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(beatInBar === 1 ? 880 : 620, now);
+        gain.gain.setValueAtTime(beatInBar === 1 ? 0.22 : 0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+    }
+
+    // 太鼓「ドン」音
+    function playDonSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+
+      gain.gain.setValueAtTime(0.65, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    // 太鼓「カッ」音
+    function playKaSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
+
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    // ==========================================
+    // 状態管理
+    // ==========================================
+    const myId = "p_" + Math.random().toString(36).substring(2, 10);
+    let myName = "";
+    let currentRoomId = null;
+    let roomUnsubscribe = null;
+    let roomData = null;
+
+    // ターン制御用ローカル変数
+    let activeTurnKey = "";
+    let animFrameId = null;
+    let metronomeTimerIds = [];
+    let isRecording = false;
+    let isChildPlaying = false;
+    let phaseStartAudioTime = 0; // 4拍予備カウント開始のAudioContext時刻
+    let recordedNotes = [];
+    let childNotesState = []; // { beat, type, hit: false, missed: false }
+    let childStats = { great: 0, good: 0, miss: 0, extraMiss: 0 };
+    let hitEffects = [];
+
+    // DOM要素
+    const screens = {
+      lobby: document.getElementById("screenLobby"),
+      waiting: document.getElementById("screenWaiting"),
+      game: document.getElementById("screenGame"),
+      gameover: document.getElementById("screenGameOver")
+    };
+
+    const canvas = document.getElementById("rhythmCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function showScreen(name) {
+      Object.values(screens).forEach((el) => el.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+    }
+
+    function generateRoomId() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < 5; i++) {
+        res += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return res;
+    }
+
+    function getOrderedPlayers(playersObj) {
+      if (!playersObj) return [];
+      return Object.entries(playersObj)
+        .map(([id, data]) => ({ id, ...data }))
+        .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+
+    function clearTurnTimers() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      metronomeTimerIds.forEach((id) => clearTimeout(id));
+      metronomeTimerIds = [];
+      isRecording = false;
+      isChildPlaying = false;
+      setDrumButtonsEnabled(false);
+    }
+
+    function setDrumButtonsEnabled(enabled) {
+      document.getElementById("btnDon").disabled = !enabled;
+      document.getElementById("btnKa").disabled = !enabled;
+    }
+
+    function updateBeatLamps(beatNum, isCountIn = false) {
+      for (let i = 1; i <= 4; i++) {
+        const lamp = document.getElementById("lamp" + i);
+        lamp.classList.remove("active", "active-pi");
+        if (i === beatNum) {
+          if (i === 4 && isCountIn) {
+            lamp.classList.add("active-pi");
+          } else {
+            lamp.classList.add("active");
+          }
+        }
+      }
+    }
+
+    // ==========================================
+    // 部屋作成・参加・待機室処理
+    // ==========================================
+    document.getElementById("btnCreateRoom").addEventListener("click", async () => {
+      initAudio();
+      const errEl = document.getElementById("lobbyError");
+      errEl.textContent = "";
+
+      const inputName = document.getElementById("playerNameInput").value.trim();
+      myName = inputName || "プレイヤー1";
+      const roomId = generateRoomId();
+
+      const roomRef = ref(db, `rooms/${roomId}`);
+      const initialRoom = {
+        hostId: myId,
+        status: "waiting",
+        settings: {
+          bars: 2,
+          bpm: 120
+        },
+        players: {
+          [myId]: {
+            name: myName,
+            lives: 3,
+            joinedAt: Date.now()
+          }
+        }
+      };
+
+      try {
+        await set(roomRef, initialRoom);
+        enterRoom(roomId);
+      } catch (e) {
+        errEl.textContent = "通信エラー: Firebase設定を確認してください (" + e.message + ")";
+      }
+    });
+
+    document.getElementById("btnJoinRoom").addEventListener("click", async () => {
+      initAudio();
+      const errEl = document.getElementById("lobbyError");
+      errEl.textContent = "";
+
+      const roomId = document.getElementById("roomIdInput").value.trim().toUpperCase();
+      if (!roomId) {
+        errEl.textContent = "対戦IDを入力してください。";
+        return;
+      }
+
+      const roomRef = ref(db, `rooms/${roomId}`);
+      try {
+        const snap = await get(roomRef);
+        if (!snap.exists()) {
+          errEl.textContent = "指定された対戦IDの部屋が見つかりません。";
+          return;
+        }
+        const data = snap.val();
+        if (data.status !== "waiting") {
+          errEl.textContent = "この部屋はすでに対戦中です。";
+          return;
+        }
+        const players = getOrderedPlayers(data.players);
+        if (players.length >= 4) {
+          errEl.textContent = "この部屋は満員（4人）です。";
+          return;
+        }
+
+        const inputName = document.getElementById("playerNameInput").value.trim();
+        myName = inputName || `プレイヤー${players.length + 1}`;
+
+        await set(ref(db, `rooms/${roomId}/players/${myId}`), {
+          name: myName,
+          lives: 3,
+          joinedAt: Date.now()
+        });
+
+        enterRoom(roomId);
+      } catch (e) {
+        errEl.textContent = "入室に失敗しました: " + e.message;
+      }
+    });
+
+    function enterRoom(roomId) {
+      currentRoomId = roomId;
+      document.getElementById("displayRoomId").textContent = roomId;
+
+      const myPlayerRef = ref(db, `rooms/${roomId}/players/${myId}`);
+      onDisconnect(myPlayerRef).remove();
+
+      const roomRef = ref(db, `rooms/${roomId}`);
+      roomUnsubscribe = onValue(roomRef, (snap) => {
+        if (!snap.exists()) {
+          leaveRoomLocal("部屋が解散されました。");
+          return;
+        }
+        roomData = snap.val();
+        handleRoomUpdate(roomData);
+      });
+    }
+
+    function leaveRoomLocal(msg = "") {
+      clearTurnTimers();
+      if (roomUnsubscribe && currentRoomId) {
+        off(ref(db, `rooms/${currentRoomId}`));
+        roomUnsubscribe = null;
+      }
+      currentRoomId = null;
+      roomData = null;
+      activeTurnKey = "";
+      showScreen("lobby");
+      if (msg) {
+        document.getElementById("lobbyError").textContent = msg;
+      }
+    }
+
+    document.getElementById("btnLeaveRoom").addEventListener("click", async () => {
+      if (!currentRoomId) return;
+      const roomId = currentRoomId;
+      const isHost = roomData && roomData.hostId === myId;
+      const players = getOrderedPlayers(roomData?.players).filter((p) => p.id !== myId);
+
+      await remove(ref(db, `rooms/${roomId}/players/${myId}`));
+      if (players.length === 0) {
+        await remove(ref(db, `rooms/${roomId}`));
+      } else if (isHost) {
+        await update(ref(db, `rooms/${roomId}`), { hostId: players[0].id });
+      }
+      leaveRoomLocal();
+    });
+
+    document.getElementById("btnCopyId").addEventListener("click", () => {
+      if (!currentRoomId) return;
+      navigator.clipboard.writeText(currentRoomId);
+      const btn = document.getElementById("btnCopyId");
+      btn.textContent = "コピー完了!";
+      setTimeout(() => (btn.textContent = "コピー"), 1500);
+    });
+
+    // ホスト設定変更（小節数・BPM）
+    document.querySelectorAll(".bar-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!roomData || roomData.hostId !== myId) return;
+        const bars = parseInt(btn.dataset.bars, 10);
+        update(ref(db, `rooms/${currentRoomId}/settings`), { bars });
+      });
+    });
+
+    const bpmSlider = document.getElementById("bpmSlider");
+    bpmSlider.addEventListener("input", (e) => {
+      document.getElementById("bpmValueDisplay").textContent = e.target.value;
+    });
+    bpmSlider.addEventListener("change", (e) => {
+      if (!roomData || roomData.hostId !== myId) return;
+      const bpm = Math.min(180, Math.max(72, parseInt(e.target.value, 10)));
+      update(ref(db, `rooms/${currentRoomId}/settings`), { bpm });
+    });
+
+    // ゲーム開始ボタン
+    document.getElementById("btnStartGame").addEventListener("click", async () => {
+      if (!roomData || roomData.hostId !== myId) return;
+      const players = getOrderedPlayers(roomData.players);
+      if (players.length < 2) return;
+
+      const resetPlayers = {};
+      players.forEach((p) => {
+        resetPlayers[p.id] = {
+          name: p.name,
+          lives: 3,
+          joinedAt: p.joinedAt
+        };
+      });
+
+      await update(ref(db, `rooms/${currentRoomId}`), {
+        status: "playing",
+        players: resetPlayers,
+        turn: {
+          number: 1,
+          parentIndex: 0,
+          phase: "parent_record",
+          notes: [],
+          results: null
+        }
+      });
+    });
+
+    document.getElementById("btnBackToWaiting").addEventListener("click", async () => {
+      if (!roomData) return;
+      if (roomData.hostId === myId) {
+        const players = getOrderedPlayers(roomData.players);
+        const resetPlayers = {};
+        players.forEach((p) => {
+          resetPlayers[p.id] = { name: p.name, lives: 3, joinedAt: p.joinedAt };
+        });
+        await update(ref(db, `rooms/${currentRoomId}`), {
+          status: "waiting",
+          players: resetPlayers,
+          turn: null
+        });
+      } else {
+        showScreen("waiting");
+      }
+    });
+
+    // ==========================================
+    // 部屋のリアルタイム更新ハンドラ
+    // ==========================================
+    function handleRoomUpdate(data) {
+      const players = getOrderedPlayers(data.players);
+
+      // ホスト不在時の自動引き継ぎ
+      if (players.length > 0 && !data.players[data.hostId] && players[0].id === myId) {
+        update(ref(db, `rooms/${currentRoomId}`), { hostId: myId });
+      }
+
+      if (data.status === "waiting") {
+        clearTurnTimers();
+        activeTurnKey = "";
+        showScreen("waiting");
+        renderWaitingRoom(data, players);
+      } else if (data.status === "playing") {
+        showScreen("game");
+        renderGameHud(data, players);
+        handleTurnState(data, players);
+      } else if (data.status === "finished") {
+        clearTurnTimers();
+        activeTurnKey = "";
+        showScreen("gameover");
+        renderGameOver(data, players);
+      }
+    }
+
+    function renderWaitingRoom(data, players) {
+      const isHost = data.hostId === myId;
+      const settings = data.settings || { bars: 2, bpm: 120 };
+
+      document.querySelectorAll(".bar-btn").forEach((btn) => {
+        btn.disabled = !isHost;
+        btn.classList.toggle("active", parseInt(btn.dataset.bars, 10) === settings.bars);
+      });
+
+      bpmSlider.disabled = !isHost;
+      bpmSlider.value = settings.bpm;
+      document.getElementById("bpmValueDisplay").textContent = settings.bpm;
+      document.getElementById("hostSettingNote").textContent = isHost
+        ? "（あなたが設定できます）"
+        : "（ホストが設定中...）";
+
+      document.getElementById("playerCountDisplay").textContent = players.length;
+      const listEl = document.getElementById("waitingPlayerList");
+      listEl.innerHTML = "";
+
+      for (let i = 0; i < 4; i++) {
+        const p = players[i];
+        const div = document.createElement("div");
+        if (p) {
+          div.className = "player-slot";
+          div.innerHTML = `
+            <span>
+              <strong>${escapeHtml(p.name)}</strong>${p.id === myId ? " (自分)" : ""}
+              ${p.id === data.hostId ? '<span class="host-tag">HOST</span>' : ""}
+            </span>
+            <span style="color:var(--accent-green); font-size:0.8rem;">READY</span>
+          `;
+        } else {
+          div.className = "player-slot empty";
+          div.innerHTML = `<span>空きスロット</span><span>---</span>`;
+        }
+        listEl.appendChild(div);
+      }
+
+      const startBtn = document.getElementById("btnStartGame");
+      if (isHost) {
+        startBtn.classList.remove("hidden");
+        startBtn.disabled = players.length < 2;
+        startBtn.textContent =
+          players.length < 2 ? "2人以上揃うと開始できます" : `対戦スタート！（${players.length}人）`;
+      } else {
+        startBtn.classList.remove("hidden");
+        startBtn.disabled = true;
+        startBtn.textContent = "ホストの開始を待っています...";
+      }
+    }
+
+    function renderGameHud(data, players) {
+      const hudEl = document.getElementById("gameHud");
+      const turn = data.turn || { parentIndex: 0 };
+      const parentPlayer = players[turn.parentIndex % players.length];
+
+      hudEl.innerHTML = players
+        .map((p) => {
+          const isParent = parentPlayer && p.id === parentPlayer.id;
+          const hearts = "♥".repeat(Math.max(0, p.lives)) + "♡".repeat(Math.max(0, 3 - p.lives));
+          return `
+            <div class="hud-player ${isParent ? "is-parent" : ""} ${p.lives <= 0 ? "is-dead" : ""}">
+              <div class="hud-name">
+                <span>${escapeHtml(p.name)}${p.id === myId ? "(自分)" : ""}</span>
+                <span class="role-badge ${isParent ? "role-parent" : "role-child"}">
+                  ${isParent ? "親" : "子"}
+                </span>
+              </div>
+              <div class="hearts">${hearts}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ==========================================
+    // ターン進行エンジン（親録音 -> 子演奏 -> 結果判定）
+    // ==========================================
+    function handleTurnState(data, players) {
+      const turn = data.turn;
+      if (!turn) return;
+
+      const parentPlayer = players[turn.parentIndex % players.length];
+      if (!parentPlayer) return;
+
+      const isParent = parentPlayer.id === myId;
+      const isHost = data.hostId === myId;
+      const turnKey = `${turn.number}_${turn.phase}`;
+
+      // 結果集約チェック（ホストが全子の回答完了を検知して判定フェーズへ進める）
+      if (isHost && turn.phase === "child_play" && turn.results) {
+        const expectedChildren = players.filter((p) => p.id !== parentPlayer.id);
+        const submittedCount = expectedChildren.filter((c) => turn.results[c.id]).length;
+        if (submittedCount >= expectedChildren.length) {
+          evaluateTurnResults(data, players, parentPlayer);
+          return;
+        }
+      }
+
+      if (activeTurnKey === turnKey) return;
+      activeTurnKey = turnKey;
+      clearTurnTimers();
+
+      const settings = data.settings || { bars: 2, bpm: 120 };
+      const beatDuration = 60 / settings.bpm; // 1拍の秒数
+      const totalPlayBeats = settings.bars * 4;
+
+      if (turn.phase === "parent_record") {
+        document.getElementById("turnResultArea").classList.add("hidden");
+        startParentRecordPhase(isParent, parentPlayer, settings.bars, beatDuration, totalPlayBeats);
+      } else if (turn.phase === "child_play") {
+        document.getElementById("turnResultArea").classList.add("hidden");
+        const notes = turn.notes || [];
+        startChildPlayPhase(isParent, parentPlayer, notes, settings.bars, beatDuration, totalPlayBeats);
+      } else if (turn.phase === "turn_result") {
+        renderTurnResultPhase(data, players, parentPlayer, isHost);
+      }
+    }
+
+    // ------------------------------------------
+    // フェーズ1: 親のリズム作成
+    // ------------------------------------------
+    function startParentRecordPhase(isParent, parentPlayer, bars, beatDuration, totalPlayBeats) {
+      initAudio();
+      recordedNotes = [];
+      hitEffects = [];
+      phaseStartAudioTime = audioCtx.currentTime + 0.15;
+
+      const titleEl = document.getElementById("phaseTitle");
+      const subEl = document.getElementById("phaseSub");
+
+      if (isParent) {
+        titleEl.textContent = "【あなたのターン：親】リズムを作ろう！";
+        titleEl.style.color = "var(--accent-gold)";
+        subEl.textContent = "1・2・3・4（ピ！）の合図の直後から、メトロノームに合わせて叩いてください";
+      } else {
+        titleEl.textContent = `【親：${escapeHtml(parentPlayer.name)}】リズム作成中...`;
+        titleEl.style.color = "var(--text-main)";
+        subEl.textContent = "親が作るリズムをよく聴いて覚えよう！";
+      }
+
+      // 全拍のメトロノームスケジュール (予備4拍 + 本番 totalPlayBeats 拍)
+      const totalBeats = 4 + totalPlayBeats;
+      for (let b = 0; b < totalBeats; b++) {
+        const beatTime = phaseStartAudioTime + b * beatDuration;
+        const delayMs = Math.max(0, (beatTime - audioCtx.currentTime) * 1000);
+        const isCountIn = b < 4;
+        const beatInBar = (b % 4) + 1;
+        const currentBar = isCountIn ? 0 : Math.floor((b - 4) / 4) + 1;
+
+        const tid = setTimeout(() => {
+          playMetronomeSound(beatInBar, isCountIn);
+          updateBeatLamps(beatInBar, isCountIn);
+
+          const badge = document.getElementById("barProgressDisplay");
+          if (isCountIn) {
+            badge.textContent = beatInBar === 4 ? "ピ！次から開始！" : `カウント ${beatInBar}`;
+            if (beatInBar === 4 && isParent) {
+              setDrumButtonsEnabled(true);
+              isRecording = true;
+            }
+          } else {
+            badge.textContent = `${currentBar} / ${bars} 小節目`;
+            if (isParent) {
+              setDrumButtonsEnabled(true);
+              isRecording = true;
+            }
+          }
+        }, delayMs);
+        metronomeTimerIds.push(tid);
+      }
+
+      // 録音終了タイマー
+      const endAudioTime = phaseStartAudioTime + totalBeats * beatDuration + 0.08;
+      const endDelayMs = Math.max(0, (endAudioTime - audioCtx.currentTime) * 1000);
+      const endTid = setTimeout(async () => {
+        isRecording = false;
+        setDrumButtonsEnabled(false);
+        updateBeatLamps(0);
+        document.getElementById("barProgressDisplay").textContent = "完了！";
+
+        if (isParent && currentRoomId) {
+          await update(ref(db, `rooms/${currentRoomId}/turn`), {
+            phase: "child_play",
+            notes: recordedNotes,
+            results: null
+          });
+        }
+      }, endDelayMs);
+      metronomeTimerIds.push(endTid);
+
+      // Canvas描画ループ（親用タイムライン）
+      function renderParentLoop() {
+        const now = audioCtx.currentTime;
+        const elapsedBeats = (now - phaseStartAudioTime) / beatDuration; // 0〜4:予備, 4〜4+totalPlayBeats:本番
+        drawParentCanvas(elapsedBeats, totalPlayBeats, bars);
+        if (elapsedBeats <= totalBeats + 0.5) {
+          animFrameId = requestAnimationFrame(renderParentLoop);
+        }
+      }
+      animFrameId = requestAnimationFrame(renderParentLoop);
+    }
+
+    // ------------------------------------------
+    // フェーズ2: 子のリズム再現（太鼓の達人風）
+    // ------------------------------------------
+    function startChildPlayPhase(isParent, parentPlayer, notes, bars, beatDuration, totalPlayBeats) {
+      initAudio();
+      hitEffects = [];
+      childStats = { great: 0, good: 0, miss: 0, extraMiss: 0 };
+      childNotesState = notes.map((n) => ({
+        beat: n.beat,
+        type: n.type,
+        hit: false,
+        missed: false
+      }));
+
+      phaseStartAudioTime = audioCtx.currentTime + 0.15;
+
+      const titleEl = document.getElementById("phaseTitle");
+      const subEl = document.getElementById("phaseSub");
+
+      if (isParent) {
+        titleEl.textContent = "【あなたは親】子たちの演奏を観戦中！";
+        titleEl.style.color = "var(--accent-gold)";
+        subEl.textContent = `全 ${notes.length} 音符のお手本を子たちが再現中...`;
+        setDrumButtonsEnabled(false);
+      } else {
+        titleEl.textContent = "【あなたのターン：子】お手本通りに叩け！";
+        titleEl.style.color = "var(--accent-ka)";
+        subEl.textContent = "「START」線が左の丸に重なった瞬間からスタート！";
+        setDrumButtonsEnabled(true);
+        isChildPlaying = true;
+      }
+
+      const totalBeats = 4 + totalPlayBeats;
+      for (let b = 0; b < totalBeats; b++) {
+        const beatTime = phaseStartAudioTime + b * beatDuration;
+        const delayMs = Math.max(0, (beatTime - audioCtx.currentTime) * 1000);
+        const isCountIn = b < 4;
+        const beatInBar = (b % 4) + 1;
+        const currentBar = isCountIn ? 0 : Math.floor((b - 4) / 4) + 1;
+
+        const tid = setTimeout(() => {
+          playMetronomeSound(beatInBar, isCountIn);
+          updateBeatLamps(beatInBar, isCountIn);
+          const badge = document.getElementById("barProgressDisplay");
+          if (isCountIn) {
+            badge.textContent = beatInBar === 4 ? "ピ！START!" : `準備 ${beatInBar}`;
+          } else {
+            badge.textContent = `${currentBar} / ${bars} 小節目`;
+          }
+        }, delayMs);
+        metronomeTimerIds.push(tid);
+      }
+
+      // 終了＆スコア送信タイマー（最後の判定猶予 +0.35秒）
+      const endAudioTime = phaseStartAudioTime + totalBeats * beatDuration + 0.35;
+      const endDelayMs = Math.max(0, (endAudioTime - audioCtx.currentTime) * 1000);
+      const endTid = setTimeout(async () => {
+        isChildPlaying = false;
+        setDrumButtonsEnabled(false);
+        updateBeatLamps(0);
+        document.getElementById("barProgressDisplay").textContent = "集計中...";
+
+        if (!isParent && currentRoomId) {
+          // 未処理ノーツをmissカウント
+          childNotesState.forEach((n) => {
+            if (!n.hit && !n.missed) {
+              n.missed = true;
+              childStats.miss++;
+            }
+          });
+
+          const totalNotes = childNotesState.length;
+          let accuracy = 100;
+          if (totalNotes > 0) {
+            const rawScore = childStats.great * 100 + childStats.good * 50 - childStats.extraMiss * 25;
+            const maxScore = totalNotes * 100;
+            accuracy = Math.max(0, Math.min(100, Math.round((rawScore / maxScore) * 100)));
+          }
+
+          await set(ref(db, `rooms/${currentRoomId}/turn/results/${myId}`), {
+            name: myName,
+            accuracy,
+            great: childStats.great,
+            good: childStats.good,
+            miss: childStats.miss + childStats.extraMiss
+          });
+        }
+      }, endDelayMs);
+      metronomeTimerIds.push(endTid);
+
+      // 太鼓レーン描画ループ
+      function renderChildLoop() {
+        const now = audioCtx.currentTime;
+        // playBeat: 0.0 が演奏開始瞬間（予備4拍経過後）
+        const playBeat = (now - (phaseStartAudioTime + 4 * beatDuration)) / beatDuration;
+
+        // 見逃し判定（0.20秒過ぎたら不可）
+        if (!isParent && isChildPlaying) {
+          const missThresholdBeats = 0.2 / beatDuration;
+          childNotesState.forEach((n) => {
+            if (!n.hit && !n.missed && playBeat - n.beat > missThresholdBeats) {
+              n.missed = true;
+              childStats.miss++;
+              showJudgePopup("不可", "#a4b0be");
+            }
+          });
+        }
+
+        drawChildTaikoCanvas(playBeat, totalPlayBeats, isParent);
+        if (playBeat <= totalPlayBeats + 1.0) {
+          animFrameId = requestAnimationFrame(renderChildLoop);
+        }
+      }
+      animFrameId = requestAnimationFrame(renderChildLoop);
+    }
+
+    // ------------------------------------------
+    // ドラム入力処理（親の録音 & 子の判定）
+    // ------------------------------------------
+    function handleDrumHit(type) {
+      if (!audioCtx) return;
+      if (type === "don") {
+        playDonSound();
+      } else {
+        playKaSound();
+      }
+
+      const btn = type === "don" ? document.getElementById("btnDon") : document.getElementById("btnKa");
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 80);
+
+      const settings = roomData?.settings || { bars: 2, bpm: 120 };
+      const beatDuration = 60 / settings.bpm;
+      const totalPlayBeats = settings.bars * 4;
+      const now = audioCtx.currentTime;
+      const playBeat = (now - (phaseStartAudioTime + 4 * beatDuration)) / beatDuration;
+
+      // 親の録音中
+      if (isRecording) {
+        // 開始直前のわずかなフライング(-0.15拍)は0.00拍に補正
+        const clampedBeat = Math.max(0, Math.min(totalPlayBeats - 0.05, playBeat));
+        if (playBeat >= -0.2 && playBeat <= totalPlayBeats + 0.1) {
+          recordedNotes.push({
+            beat: Math.round(clampedBeat * 100) / 100,
+            type
+          });
+          hitEffects.push({ time: now, type });
+        }
+        return;
+      }
+
+      // 子の演奏中
+      if (isChildPlaying) {
+        hitEffects.push({ time: now, type });
+        const goodWindowBeats = 0.18 / beatDuration;
+        const greatWindowBeats = 0.09 / beatDuration;
+
+        // 最も近い未ヒットノーツを探す
+        let targetNote = null;
+        let minDiff = Infinity;
+        for (const n of childNotesState) {
+          if (n.hit || n.missed) continue;
+          const diff = Math.abs(playBeat - n.beat);
+          if (diff <= goodWindowBeats && diff < minDiff) {
+            minDiff = diff;
+            targetNote = n;
+          }
+        }
+
+        if (targetNote) {
+          if (targetNote.type === type) {
+            targetNote.hit = true;
+            if (minDiff <= greatWindowBeats) {
+              childStats.great++;
+              showJudgePopup("良！", "#ffd32a");
+            } else {
+              childStats.good++;
+              showJudgePopup("可", "#2ed573");
+            }
+          } else {
+            // 種類間違い（ドンとカッ逆）
+            targetNote.missed = true;
+            childStats.miss++;
+            showJudgePopup("色違い！", "#ff4757");
+          }
+        } else if (playBeat >= -0.3 && playBeat <= totalPlayBeats + 0.3) {
+          // 空打ちペナルティ
+          childStats.extraMiss++;
+          showJudgePopup("空打ち！", "#ff6b81");
+        }
+      }
+    }
+
+    let judgeTimeout = null;
+    function showJudgePopup(text, color) {
+      const el = document.getElementById("judgePopup");
+      el.textContent = text;
+      el.style.color = color;
+      el.classList.remove("show");
+      void el.offsetWidth;
+      el.classList.add("show");
+      clearTimeout(judgeTimeout);
+      judgeTimeout = setTimeout(() => el.classList.remove("show"), 350);
+    }
+
+    // タッチ・マウスイベント（遅延防止のため pointerdown 使用）
+    document.getElementById("btnDon").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!e.currentTarget.disabled) handleDrumHit("don");
+    });
+
+    document.getElementById("btnKa").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!e.currentTarget.disabled) handleDrumHit("ka");
+    });
+
+    // キーボード操作
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      const code = e.code;
+      if (code === "KeyF" || code === "KeyJ" || code === "Space") {
+        if (!document.getElementById("btnDon").disabled) {
+          e.preventDefault();
+          handleDrumHit("don");
+        }
+      } else if (code === "KeyD" || code === "KeyK") {
+        if (!document.getElementById("btnKa").disabled) {
+          e.preventDefault();
+          handleDrumHit("ka");
+        }
+      }
+    });
+
+    // ------------------------------------------
+    // フェーズ3: 結果計算＆ライフ減少処理
+    // ------------------------------------------
+    async function evaluateTurnResults(data, players, parentPlayer) {
+      const turn = data.turn;
+      const notes = turn.notes || [];
+      const results = turn.results || {};
+      const updatedPlayers = {};
+      const summary = [];
+
+      players.forEach((p) => {
+        updatedPlayers[p.id] = {
+          name: p.name,
+          lives: p.lives,
+          joinedAt: p.joinedAt
+        };
+      });
+
+      if (notes.length === 0) {
+        // 親が1つもリズムを叩かなかった場合は親のライフ-1
+        updatedPlayers[parentPlayer.id].lives = Math.max(0, updatedPlayers[parentPlayer.id].lives - 1);
+        summary.push({
+          id: parentPlayer.id,
+          name: parentPlayer.name,
+          role: "親",
+          text: "無入力ペナルティ",
+          damage: true
+        });
+      } else {
+        players.forEach((p) => {
+          if (p.id === parentPlayer.id) return;
+          const res = results[p.id] || { accuracy: 0, great: 0, good: 0, miss: notes.length };
+          const failed = res.accuracy < 70;
+          if (failed) {
+            updatedPlayers[p.id].lives = Math.max(0, updatedPlayers[p.id].lives - 1);
+          }
+          summary.push({
+            id: p.id,
+            name: p.name,
+            role: "子",
+            text: `精度 ${res.accuracy}% (良:${res.great} 可:${res.good} 不可:${res.miss})`,
+            damage: failed
+          });
+        });
+      }
+
+      await update(ref(db, `rooms/${currentRoomId}`), {
+        players: updatedPlayers,
+        "turn/phase": "turn_result",
+        "turn/summary": summary
+      });
+    }
+
+    function renderTurnResultPhase(data, players, parentPlayer, isHost) {
+      const titleEl = document.getElementById("phaseTitle");
+      const subEl = document.getElementById("phaseSub");
+      titleEl.textContent = "ターン結果発表！";
+      titleEl.style.color = "var(--accent-green)";
+      subEl.textContent = "精度70%未満のプレイヤーはライフを1失います";
+
+      const resultArea = document.getElementById("turnResultArea");
+      resultArea.classList.remove("hidden");
+
+      const summary = data.turn.summary || [];
+      resultArea.innerHTML = summary
+        .map(
+          (item) => `
+          <div class="result-row">
+            <div>
+              <strong>${escapeHtml(item.name)}</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">(${item.role})</span>
+              <div style="font-size:0.85rem; color:var(--text-muted);">${escapeHtml(item.text)}</div>
+            </div>
+            <div style="font-weight:bold; color:${item.damage ? "#ff4757" : "#2ed573"};">
+              ${item.damage ? "ライフ -1 💔" : "クリア！ ✨"}
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      // ホストが3.5秒後に勝敗判定または次の親へ進行
+      if (isHost) {
+        const nextTid = setTimeout(async () => {
+          const deadPlayers = players.filter((p) => p.lives <= 0);
+          if (deadPlayers.length > 0) {
+            await update(ref(db, `rooms/${currentRoomId}`), {
+              status: "finished"
+            });
+          } else {
+            const nextParentIndex = (data.turn.parentIndex + 1) % players.length;
+            await update(ref(db, `rooms/${currentRoomId}`), {
+              turn: {
+                number: (data.turn.number || 1) + 1,
+                parentIndex: nextParentIndex,
+                phase: "parent_record",
+                notes: [],
+                results: null,
+                summary: null
+              }
+            });
+          }
+        }, 3800);
+        metronomeTimerIds.push(nextTid);
+      }
+    }
+
+    function renderGameOver(data, players) {
+      const sorted = [...players].sort((a, b) => b.lives - a.lives);
+      const losers = players.filter((p) => p.lives <= 0);
+      const topLives = sorted[0]?.lives || 0;
+      const winners = sorted.filter((p) => p.lives === topLives && p.lives > 0);
+
+      document.getElementById("winnerText").textContent =
+        winners.length > 0 ? `勝者: ${winners.map((w) => w.name).join(" & ")}` : "引き分け";
+
+      document.getElementById("loserText").textContent =
+        losers.length > 0 ? `敗北（ライフ0）: ${losers.map((l) => l.name).join(", ")}` : "";
+
+      document.getElementById("finalRankingList").innerHTML = sorted
+        .map((p, idx) => {
+          const hearts = "♥".repeat(Math.max(0, p.lives)) + "♡".repeat(Math.max(0, 3 - p.lives));
+          return `
+            <div class="result-row">
+              <span><strong>#${idx + 1} ${escapeHtml(p.name)}</strong></span>
+              <span style="color:var(--accent-don); font-size:1.1rem;">${hearts}</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      const backBtn = document.getElementById("btnBackToWaiting");
+      backBtn.textContent = data.hostId === myId ? "待機部屋に戻る（全員を戻す）" : "待機画面へ";
+    }
+
+    // ==========================================
+    // Canvas 視覚描画（親タイムライン & 子太鼓レーン）
+    // ==========================================
+    function drawParentCanvas(elapsedBeats, totalPlayBeats, bars) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const padX = 40;
+      const trackW = w - padX * 2;
+      const centerY = h / 2 + 10;
+
+      // 背景トラック
+      ctx.fillStyle = "#1a203c";
+      ctx.fillRect(padX, centerY - 34, trackW, 68);
+
+      // 小節・拍の目盛り
+      for (let b = 0; b <= totalPlayBeats; b++) {
+        const x = padX + (b / totalPlayBeats) * trackW;
+        const isBarLine = b % 4 === 0;
+        ctx.strokeStyle = isBarLine ? "rgba(255,211,42,0.7)" : "rgba(255,255,255,0.18)";
+        ctx.lineWidth = isBarLine ? 2.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, centerY - 34);
+        ctx.lineTo(x, centerY + 34);
+        ctx.stroke();
+
+        if (isBarLine && b < totalPlayBeats) {
+          ctx.fillStyle = "#ffd32a";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(`${b / 4 + 1}小節目`, x + 4, centerY - 40);
+        }
+      }
+
+      // 録音済みノーツ描画
+      recordedNotes.forEach((n) => {
+        const nx = padX + (n.beat / totalPlayBeats) * trackW;
+        drawNoteCircle(nx, centerY, n.type, 18);
+      });
+
+      // 再生ヘッド（予備カウント中は左端でカウント表示）
+      if (elapsedBeats < 4) {
+        const countNum = Math.floor(elapsedBeats) + 1;
+        ctx.fillStyle = "rgba(15, 18, 33, 0.78)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = countNum === 4 ? "#ffd32a" : "#ffffff";
+        ctx.font = "900 44px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          countNum === 4 ? "4 (ピ！) スタート！" : `準備カウント: ${Math.max(1, countNum)}`,
+          w / 2,
+          h / 2 + 14
+        );
+        ctx.textAlign = "left";
+      } else {
+        const playProgress = Math.min(1, Math.max(0, (elapsedBeats - 4) / totalPlayBeats));
+        const headX = padX + playProgress * trackW;
+        ctx.strokeStyle = "#2ed573";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(headX, centerY - 42);
+        ctx.lineTo(headX, centerY + 42);
+        ctx.stroke();
+      }
+    }
+
+    function drawChildTaikoCanvas(playBeat, totalPlayBeats, isParent) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const targetX = 95; // 左側の判定枠X座標
+      const centerY = h / 2 + 8;
+      const pixelsPerBeat = 150; // 1拍あたりの横スクロール幅
+
+      // レーン背景
+      ctx.fillStyle = "#181d36";
+      ctx.fillRect(0, centerY - 42, w, 84);
+
+      // 拍線とSTARTラインの描画（予備カウント中から右から流れてくる）
+      const startBeat = Math.floor(playBeat - 1);
+      const endBeat = Math.ceil(playBeat + w / pixelsPerBeat + 1);
+
+      for (let b = startBeat; b <= endBeat; b++) {
+        if (b < 0 || b > totalPlayBeats) continue;
+        const x = targetX + (b - playBeat) * pixelsPerBeat;
+        const isStartLine = b === 0;
+        const isBarLine = b % 4 === 0;
+
+        ctx.strokeStyle = isStartLine
+          ? "#2ed573"
+          : isBarLine
+          ? "rgba(255, 211, 42, 0.55)"
+          : "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = isStartLine ? 4 : isBarLine ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, centerY - 42);
+        ctx.lineTo(x, centerY + 42);
+        ctx.stroke();
+
+        if (isStartLine) {
+          ctx.fillStyle = "#2ed573";
+          ctx.font = "900 13px sans-serif";
+          ctx.fillText("START!", x - 22, centerY - 48);
+        }
+      }
+
+      // 左側の判定枠（ターゲットサークル）
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(targetX, centerY, 26, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.beginPath();
+      ctx.arc(targetX, centerY, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ヒット時のフラッシュエフェクト
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      hitEffects = hitEffects.filter((ef) => now - ef.time < 0.18);
+      hitEffects.forEach((ef) => {
+        const alpha = 1 - (now - ef.time) / 0.18;
+        ctx.strokeStyle = ef.type === "don" ? `rgba(255, 71, 87, ${alpha})` : `rgba(30, 144, 255, ${alpha})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(targetX, centerY, 26 + (now - ef.time) * 90, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // ノーツ描画（右から左へ流れる：奥から手前へ描画するため逆順ループ）
+      for (let i = childNotesState.length - 1; i >= 0; i--) {
+        const n = childNotesState[i];
+        if (n.hit) continue;
+        const nx = targetX + (n.beat - playBeat) * pixelsPerBeat;
+        if (nx < -40 || nx > w + 40) continue;
+
+        ctx.save();
+        if (n.missed) ctx.globalAlpha = 0.35;
+        drawNoteCircle(nx, centerY, n.type, 22);
+        ctx.restore();
+      }
+
+      // 予備カウント中は中央上部にわかりやすい案内表示
+      if (playBeat < 0) {
+        const remainBeats = Math.ceil(Math.abs(playBeat));
+        ctx.fillStyle = "#ffd32a";
+        ctx.font = "900 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          isParent
+            ? `まもなく子たちが演奏開始... (${remainBeats})`
+            : `あと ${remainBeats} 拍でSTART線が重なります！`,
+          w / 2 + 40,
+          24
+        );
+        ctx.textAlign = "left";
+      }
+    }
+
+    function drawNoteCircle(x, y, type, radius) {
+      ctx.fillStyle = type === "don" ? "#ff4757" : "#1e90ff";
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, radius - 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(type === "don" ? "ドン" : "カッ", x, y);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
