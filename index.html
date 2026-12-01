@@ -3,20 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RHYTHM BATTLE ONLINE - 4人対戦リズムゲーム</title>
+  <title>PULSE DUEL // オンライン対戦リズムゲーム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-dark: #0f1221;
-      --bg-card: #1a1f36;
-      --bg-panel: #242b49;
-      --accent-don: #ff4757;
-      --accent-don-glow: rgba(255, 71, 87, 0.5);
-      --accent-ka: #1e90ff;
-      --accent-ka-glow: rgba(30, 144, 255, 0.5);
-      --accent-gold: #ffd32a;
-      --accent-green: #2ed573;
-      --text-main: #f1f2f6;
-      --text-muted: #a4b0be;
+      --bg-base: #070913;
+      --bg-surface: rgba(16, 21, 40, 0.82);
+      --bg-elevated: rgba(25, 33, 62, 0.9);
+      --border-subtle: rgba(120, 160, 255, 0.18);
+      --border-glow: rgba(0, 240, 255, 0.45);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.16);
+      --magenta: #ff2a85;
+      --magenta-dim: rgba(255, 42, 133, 0.18);
+      --gold: #ffbe0b;
+      --gold-dim: rgba(255, 190, 11, 0.18);
+      --emerald: #00e676;
+      --text-main: #f4f7ff;
+      --text-sub: #8f9ec9;
+      --font-display: 'Orbitron', 'Noto Sans JP', sans-serif;
+      --font-body: 'Noto Sans JP', sans-serif;
     }
 
     * {
@@ -29,404 +37,628 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
-      background: radial-gradient(circle at top, #1e2542 0%, var(--bg-dark) 100%);
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(0, 240, 255, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(255, 42, 133, 0.11) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow-x: hidden;
     }
 
-    .container {
+    .app-shell {
       width: 100%;
-      max-width: 820px;
+      max-width: 860px;
       padding: 16px;
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
     }
 
-    h1 {
-      margin: 0 0 8px;
-      text-align: center;
-      font-size: 2rem;
-      letter-spacing: 2px;
-      background: linear-gradient(90deg, var(--accent-don), var(--accent-gold), var(--accent-ka));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 24px;
+    .glass-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+      opacity: 0.85;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* フォーム・ボタン */
-    .form-group {
-      margin-bottom: 16px;
+    /* ロゴ・ヘッダー */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 24px;
     }
 
-    label {
+    .brand-kicker {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #ffffff 15%, var(--cyan) 55%, var(--magenta) 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+    }
+
+    .brand-sub {
+      margin: 6px 0 0;
+      color: var(--text-sub);
+      font-size: 0.88rem;
+    }
+
+    /* 入力・ボタン共通 */
+    .field-label {
       display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      font-weight: bold;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
     }
 
-    input[type="text"],
-    input[type="number"] {
+    .text-input {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      background: var(--bg-panel);
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 12, 26, 0.75);
       color: var(--text-main);
+      font-family: var(--font-body);
       font-size: 1rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--accent-ka);
+    .text-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+    }
+
+    .room-code-input {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-align: center;
+      text-transform: uppercase;
     }
 
     .btn {
       width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
       color: #fff;
-      transition: transform 0.1s, opacity 0.2s;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.2s, filter 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .btn:active {
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
       transform: scale(0.98);
     }
 
     .btn:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #ff4757, #ff6b81);
-      box-shadow: 0 4px 15px var(--accent-don-glow);
+    .btn-cyan {
+      background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+      border-color: rgba(0, 240, 255, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 180, 216, 0.3);
     }
 
-    .btn-secondary {
-      background: linear-gradient(135deg, #1e90ff, #3742fa);
-      box-shadow: 0 4px 15px var(--accent-ka-glow);
+    .btn-magenta {
+      background: linear-gradient(135deg, #ff2a85 0%, #b5179e 100%);
+      border-color: rgba(255, 42, 133, 0.5);
+      box-shadow: 0 8px 24px rgba(255, 42, 133, 0.3);
     }
 
-    .btn-success {
-      background: linear-gradient(135deg, #2ed573, #1eae60);
-      box-shadow: 0 4px 15px rgba(46, 213, 115, 0.4);
+    .btn-emerald {
+      background: linear-gradient(135deg, #00c853 0%, #00897b 100%);
+      border-color: rgba(0, 230, 118, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 200, 83, 0.3);
     }
 
-    .btn-small {
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--text-sub);
+    }
+
+    .btn-compact {
       width: auto;
       padding: 8px 14px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      border-radius: 9px;
     }
 
-    .lobby-grid {
+    /* ロビーグリッド */
+    .lobby-cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
-      margin-top: 16px;
+      margin-top: 20px;
     }
 
-    @media (max-width: 600px) {
-      .lobby-grid {
+    @media (max-width: 620px) {
+      .lobby-cards {
         grid-template-columns: 1fr;
       }
     }
 
-    .lobby-box {
-      background: var(--bg-panel);
-      padding: 18px;
-      border-radius: 12px;
+    .mode-card {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 14px;
     }
 
-    .error-msg {
-      color: #ff6b81;
-      font-size: 0.85rem;
-      margin-top: 8px;
+    .mode-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+
+    .error-banner {
+      margin-top: 14px;
       text-align: center;
+      font-size: 0.85rem;
+      color: #ff6b9d;
       min-height: 20px;
     }
 
     /* 待機室 */
-    .room-header {
+    .room-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--bg-panel);
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
       padding: 14px 18px;
-      border-radius: 12px;
       margin-bottom: 18px;
       flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .room-id-badge {
-      font-size: 1.4rem;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: var(--accent-gold);
-      background: rgba(0, 0, 0, 0.35);
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: 1px dashed var(--accent-gold);
-    }
-
-    .settings-panel {
-      background: var(--bg-panel);
-      padding: 16px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
       gap: 12px;
     }
 
-    .setting-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .bar-selector {
+    .room-id-group {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .bar-btn {
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      background: var(--bg-dark);
-      color: var(--text-main);
-      font-weight: bold;
+    .room-code-display {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 6px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 190, 11, 0.4);
+      text-shadow: 0 0 14px rgba(255, 190, 11, 0.4);
+    }
+
+    .config-box {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .config-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .config-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.5px;
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      flex-wrap: wrap;
+    }
+
+    .config-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .config-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-width: 150px;
+    }
+
+    .config-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: rgba(7, 9, 19, 0.7);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 4px;
+    }
+
+    .seg-btn {
+      padding: 7px 15px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--cyan);
+      color: #050814;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+    }
+
+    .seg-btn:disabled {
+      cursor: default;
+    }
+
+    input[type="range"].neon-slider {
+      flex: 1;
+      max-width: 240px;
+      accent-color: var(--cyan);
       cursor: pointer;
     }
 
-    .bar-btn.active {
-      border-color: var(--accent-gold);
-      background: rgba(255, 211, 42, 0.2);
-      color: var(--accent-gold);
+    .num-pill {
+      width: 72px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(7, 9, 19, 0.85);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+      outline: none;
     }
 
-    .bar-btn:disabled {
-      cursor: default;
-      opacity: 0.8;
+    .num-pill:disabled {
+      opacity: 0.85;
+      border-color: rgba(255, 255, 255, 0.12);
     }
 
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent-gold);
-    }
-
-    .player-list {
+    .roster-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 18px;
     }
 
-    .player-slot {
-      background: var(--bg-panel);
-      padding: 12px 14px;
-      border-radius: 10px;
+    @media (max-width: 540px) {
+      .roster-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .roster-card {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 12px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .player-slot.empty {
-      opacity: 0.4;
+    .roster-card.empty {
       border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.1);
+      opacity: 0.42;
     }
 
-    .host-tag {
-      font-size: 0.7rem;
-      background: var(--accent-gold);
-      color: #000;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: bold;
+    .badge-host {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--gold);
+      color: #090b16;
       margin-left: 6px;
     }
 
-    /* ゲーム画面 */
-    .status-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
+    .badge-ready {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--emerald);
+      letter-spacing: 1px;
     }
 
-    .hud-player {
-      background: var(--bg-panel);
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      transition: all 0.2s;
+    /* ライフ表示（5以上は ♥ × N） */
+    .heart-filled {
+      color: var(--magenta);
+      text-shadow: 0 0 10px rgba(255, 42, 133, 0.65);
     }
 
-    .hud-player.is-parent {
-      border-color: var(--accent-gold);
-      box-shadow: 0 0 12px rgba(255, 211, 42, 0.25);
+    .heart-empty {
+      color: rgba(255, 255, 255, 0.22);
     }
 
-    .hud-player.is-dead {
-      opacity: 0.4;
-      filter: grayscale(1);
-    }
-
-    .hud-name {
-      font-size: 0.85rem;
-      font-weight: bold;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: flex;
+    .life-badge-compact {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 4px;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1rem;
     }
 
-    .role-badge {
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: bold;
+    .life-times {
+      color: var(--text-sub);
+      font-size: 0.85rem;
     }
 
-    .role-parent {
-      background: var(--accent-gold);
-      color: #000;
-    }
-
-    .role-child {
-      background: var(--accent-ka);
+    .life-num {
       color: #fff;
     }
 
-    .hearts {
-      margin-top: 4px;
-      font-size: 1.1rem;
-      letter-spacing: 2px;
-      color: var(--accent-don);
+    .life-hearts-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 1.05rem;
     }
 
-    /* フェーズ案内・メトロノーム視覚表示 */
-    .phase-banner {
-      text-align: center;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--bg-panel);
+    .life-badge-zero {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    /* ゲーム画面 HUD */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
       margin-bottom: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .phase-title {
-      font-size: 1.25rem;
+    .hud-card {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .hud-card.active-parent {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 190, 11, 0.22);
+    }
+
+    .hud-card.eliminated {
+      opacity: 0.38;
+      filter: grayscale(1);
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .hud-player-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-pill {
+      font-size: 0.68rem;
       font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .role-pill.parent {
+      background: var(--gold);
+      color: #090b16;
+    }
+
+    .role-pill.child {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    /* フェーズ＆メトロノームステージ */
+    .stage-banner {
+      background: linear-gradient(180deg, rgba(25, 33, 62, 0.88) 0%, rgba(13, 17, 34, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
 
-    .phase-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+    .stage-desc {
+      font-size: 0.82rem;
+      color: var(--text-sub);
     }
 
-    .metronome-bar {
+    .metro-strip {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 16px;
-      margin: 12px 0;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
 
-    .beat-lamps {
+    .measure-pill {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      min-width: 132px;
+    }
+
+    .beat-nodes {
       display: flex;
       gap: 10px;
     }
 
-    .beat-lamp {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #121629;
-      border: 2px solid rgba(255, 255, 255, 0.2);
+    .beat-node {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(7, 9, 19, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--text-sub);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 1rem;
-      color: var(--text-muted);
-      transition: transform 0.06s, background 0.06s;
+      transition: transform 0.06s, background 0.06s, box-shadow 0.06s;
     }
 
-    .beat-lamp.active {
-      background: var(--accent-green);
-      color: #000;
+    .beat-node.lit {
+      background: var(--cyan);
+      color: #050814;
       border-color: #fff;
-      transform: scale(1.18);
-      box-shadow: 0 0 14px rgba(46, 213, 115, 0.7);
+      transform: scale(1.14);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.8);
     }
 
-    .beat-lamp.active-pi {
-      background: var(--accent-gold);
-      color: #000;
+    .beat-node.lit-pi {
+      background: var(--gold);
+      color: #050814;
       border-color: #fff;
-      transform: scale(1.25);
-      box-shadow: 0 0 18px rgba(255, 211, 42, 0.9);
+      transform: scale(1.22);
+      box-shadow: 0 0 22px rgba(255, 190, 11, 0.95);
     }
 
-    .bar-counter-badge {
-      background: rgba(0, 0, 0, 0.4);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 0.95rem;
-      color: var(--accent-gold);
-    }
-
-    /* 太鼓レーンCanvas */
-    .lane-wrapper {
+    /* リズムキャンバス */
+    .lane-frame {
       position: relative;
       width: 100%;
-      height: 170px;
-      background: #111528;
-      border-radius: 12px;
+      height: 185px;
+      background: #080b18;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
       overflow: hidden;
-      border: 3px solid #2f3861;
       margin-bottom: 16px;
     }
 
@@ -436,227 +668,259 @@
       display: block;
     }
 
-    .judge-popup {
+    .judge-float {
       position: absolute;
-      left: 72px;
-      top: 12px;
-      font-size: 1.3rem;
+      left: 96px;
+      top: 14px;
+      transform: translateX(-50%);
+      font-family: var(--font-display);
+      font-size: 1.2rem;
       font-weight: 900;
+      letter-spacing: 1px;
       pointer-events: none;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
       opacity: 0;
-      transition: transform 0.15s, opacity 0.15s;
+      transition: transform 0.14s ease-out, opacity 0.14s ease-out;
+      text-shadow: 0 0 14px rgba(0, 0, 0, 0.95);
     }
 
-    .judge-popup.show {
+    .judge-float.visible {
       opacity: 1;
-      transform: translateY(-6px);
+      transform: translate(-50%, -6px);
     }
 
-    /* ドラム入力ボタン */
-    .drum-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+    /* 単一ビート大型パッド */
+    .pad-deck {
+      display: flex;
+      justify-content: center;
     }
 
-    .drum-btn {
-      height: 110px;
-      border-radius: 16px;
-      border: 4px solid rgba(255, 255, 255, 0.25);
-      font-size: 1.4rem;
-      font-weight: 900;
+    .pulse-pad {
+      width: 100%;
+      height: 112px;
+      border-radius: 18px;
+      border: 2px solid rgba(0, 240, 255, 0.55);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.28) 0%, rgba(16, 24, 52, 0.95) 75%);
+      box-shadow:
+        0 10px 28px rgba(0, 240, 255, 0.2),
+        inset 0 2px 0 rgba(255, 255, 255, 0.2);
       color: #fff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: transform 0.05s, filter 0.05s;
+      gap: 4px;
+      transition: transform 0.05s, box-shadow 0.05s, border-color 0.05s;
     }
 
-    .drum-btn span.key-hint {
-      font-size: 0.75rem;
-      font-weight: normal;
-      opacity: 0.85;
-      margin-top: 4px;
+    .pulse-pad-main {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-shadow: 0 0 16px rgba(0, 240, 255, 0.7);
     }
 
-    .drum-don {
-      background: radial-gradient(circle, #ff6b81 0%, var(--accent-don) 100%);
-      box-shadow: 0 6px 20px var(--accent-don-glow);
+    .pulse-pad-hint {
+      font-size: 0.78rem;
+      color: var(--text-sub);
     }
 
-    .drum-ka {
-      background: radial-gradient(circle, #70a1ff 0%, var(--accent-ka) 100%);
-      box-shadow: 0 6px 20px var(--accent-ka-glow);
+    .pulse-pad.hit {
+      transform: scale(0.96);
+      border-color: #fff;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.65) 0%, rgba(255, 42, 133, 0.35) 85%);
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.65);
     }
 
-    .drum-btn.pressed {
-      transform: scale(0.94);
-      filter: brightness(1.3);
-    }
-
-    .drum-btn:disabled {
-      opacity: 0.35;
+    .pulse-pad:disabled {
+      opacity: 0.32;
       cursor: not-allowed;
       transform: none;
+      box-shadow: none;
     }
 
-    /* ターン結果・最終結果オーバーレイ */
-    .result-box {
-      background: var(--bg-panel);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 12px;
+    /* リザルトリスト */
+    .summary-panel {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
     }
 
-    .result-row {
+    .summary-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 10px;
     }
 
-    .result-row:last-child {
+    .summary-item:last-child {
       border-bottom: none;
     }
 
-    .winner-banner {
+    .victory-hero {
       text-align: center;
-      padding: 20px;
-      background: linear-gradient(135deg, rgba(255, 211, 42, 0.2), rgba(255, 71, 87, 0.2));
-      border: 2px solid var(--accent-gold);
-      border-radius: 14px;
-      margin-bottom: 16px;
+      padding: 24px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(255, 42, 133, 0.16));
+      border: 1px solid rgba(255, 190, 11, 0.45);
+      margin-bottom: 18px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- 1. トップ（ロビー）画面 -->
-    <div id="screenLobby" class="card">
-      <h1>RHYTHM BATTLE</h1>
-      <p class="subtitle">最大4人同時・ターン制オンラインリズム対戦</p>
-
-      <div class="form-group">
-        <label for="playerNameInput">プレイヤー名</label>
-        <input type="text" id="playerNameInput" maxlength="12" placeholder="名前を入力（未入力なら自動設定）" />
+  <div class="app-shell">
+    <!-- 1. ロビー画面 -->
+    <section id="screenLobby" class="glass-panel">
+      <div class="brand-header">
+        <span class="brand-kicker">MULTIPLAYER RHYTHM ARENA</span>
+        <h1 class="brand-title">PULSE DUEL</h1>
+        <p class="brand-sub">最大4人同時・ターン制ビートバトル</p>
       </div>
 
-      <div class="lobby-grid">
-        <div class="lobby-box">
+      <div>
+        <label class="field-label" for="playerNameInput">PLAYER NAME</label>
+        <input type="text" id="playerNameInput" class="text-input" maxlength="12" placeholder="プレイヤー名を入力（省略可）" />
+      </div>
+
+      <div class="lobby-cards">
+        <div class="mode-card">
           <div>
-            <h3 style="margin-top:0;">新しく部屋を作る</h3>
-            <p style="font-size:0.85rem; color:var(--text-muted);">
-              対戦IDを発行し、小節数やBPMを設定して友達を招待します。
-            </p>
+            <h3>部屋を作る</h3>
+            <p>対戦IDを発行し、小節数・BPM・初期ライフを設定して最大4人で対戦します。</p>
           </div>
-          <button id="btnCreateRoom" class="btn btn-primary">部屋を作る</button>
+          <button id="btnCreateRoom" class="btn btn-cyan">部屋を作る</button>
         </div>
 
-        <div class="lobby-box">
+        <div class="mode-card">
           <div>
-            <h3 style="margin-top:0;">部屋に入る</h3>
-            <div class="form-group" style="margin-bottom:10px;">
-              <input type="text" id="roomIdInput" maxlength="6" placeholder="対戦IDを入力 (例: A7K2P)" style="text-transform:uppercase; text-align:center; font-weight:bold; letter-spacing:2px;" />
-            </div>
+            <h3>部屋に入る</h3>
+            <p style="margin-bottom:10px;">ホストから共有された5桁の対戦IDを入力してください。</p>
+            <input type="text" id="roomIdInput" class="text-input room-code-input" maxlength="6" placeholder="ID入力" />
           </div>
-          <button id="btnJoinRoom" class="btn btn-secondary">部屋に入る</button>
+          <button id="btnJoinRoom" class="btn btn-magenta">部屋に入る</button>
         </div>
       </div>
-      <div id="lobbyError" class="error-msg"></div>
-    </div>
+
+      <div id="lobbyError" class="error-banner"></div>
+    </section>
 
     <!-- 2. 待機画面 -->
-    <div id="screenWaiting" class="card hidden">
-      <div class="room-header">
-        <div>
-          <span style="font-size:0.8rem; color:var(--text-muted); display:block;">対戦ID（このIDを共有）</span>
-          <span id="displayRoomId" class="room-id-badge">-----</span>
-          <button id="btnCopyId" class="btn btn-secondary btn-small" style="margin-left:8px;">コピー</button>
+    <section id="screenWaiting" class="glass-panel hidden">
+      <div class="room-topbar">
+        <div class="room-id-group">
+          <div>
+            <div style="font-size:0.72rem; color:var(--text-sub); font-weight:700;">ROOM ID</div>
+            <div id="displayRoomId" class="room-code-display">-----</div>
+          </div>
+          <button id="btnCopyId" class="btn btn-ghost btn-compact">IDをコピー</button>
         </div>
-        <button id="btnLeaveRoom" class="btn btn-small" style="background:#474f70;">退出</button>
+        <button id="btnLeaveRoom" class="btn btn-ghost btn-compact">退出する</button>
       </div>
 
-      <div class="settings-panel">
-        <div style="font-weight:bold; margin-bottom:10px; color:var(--accent-gold);">
-          ルール設定 <span id="hostSettingNote" style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">（部屋の作成者が変更可能）</span>
+      <div class="config-box">
+        <div class="config-header">
+          <span class="config-title">MATCH SETTINGS</span>
+          <span id="hostSettingNote" style="font-size:0.78rem; color:var(--text-sub);"></span>
         </div>
-        <div class="setting-row">
-          <span>小節数（1〜4小節）</span>
-          <div class="bar-selector" id="barSelector">
-            <button class="bar-btn" data-bars="1">1</button>
-            <button class="bar-btn active" data-bars="2">2</button>
-            <button class="bar-btn" data-bars="3">3</button>
-            <button class="bar-btn" data-bars="4">4</button>
+
+        <!-- 小節数 (1〜4) -->
+        <div class="config-row">
+          <span class="config-label">小節数 (1〜4小節)</span>
+          <div class="config-control">
+            <div class="seg-group" id="barSelector">
+              <button class="seg-btn" data-bars="1">1</button>
+              <button class="seg-btn active" data-bars="2">2</button>
+              <button class="seg-btn" data-bars="3">3</button>
+              <button class="seg-btn" data-bars="4">4</button>
+            </div>
           </div>
         </div>
-        <div class="setting-row">
-          <span>BPM: <strong id="bpmValueDisplay" style="color:var(--accent-gold);">120</strong></span>
-          <input type="range" id="bpmSlider" min="72" max="180" value="120" />
+
+        <!-- BPM (72〜180) -->
+        <div class="config-row">
+          <span class="config-label">テンポ (BPM 72〜180)</span>
+          <div class="config-control">
+            <input type="range" id="bpmSlider" class="neon-slider" min="72" max="180" value="120" />
+            <input type="number" id="bpmNumberInput" class="num-pill" min="72" max="180" value="120" />
+          </div>
         </div>
-      </div>
 
-      <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">
-        参加プレイヤー（<span id="playerCountDisplay">1</span> / 4人）
-      </div>
-      <div id="waitingPlayerList" class="player-list"></div>
-
-      <button id="btnStartGame" class="btn btn-success" disabled>2人以上揃うと開始できます</button>
-    </div>
-
-    <!-- 3. ゲーム対戦画面 -->
-    <div id="screenGame" class="card hidden">
-      <div id="gameHud" class="status-bar"></div>
-
-      <div class="phase-banner">
-        <div id="phaseTitle" class="phase-title">準備中...</div>
-        <div id="phaseSub" class="phase-sub">まもなく開始します</div>
-
-        <div class="metronome-bar">
-          <div class="bar-counter-badge" id="barProgressDisplay">待機</div>
-          <div class="beat-lamps">
-            <div class="beat-lamp" id="lamp1">1</div>
-            <div class="beat-lamp" id="lamp2">2</div>
-            <div class="beat-lamp" id="lamp3">3</div>
-            <div class="beat-lamp" id="lamp4">4</div>
+        <!-- 初期ライフ (1〜100) -->
+        <div class="config-row">
+          <span class="config-label">
+            初期ライフ (1〜100)
+            <span id="lifePreviewBadge" style="margin-left:8px;"></span>
+          </span>
+          <div class="config-control">
+            <input type="range" id="lifeSlider" class="neon-slider" min="1" max="100" value="3" />
+            <input type="number" id="lifeNumberInput" class="num-pill" min="1" max="100" value="3" />
           </div>
         </div>
       </div>
 
-      <div class="lane-wrapper">
-        <canvas id="rhythmCanvas" width="760" height="170"></canvas>
-        <div id="judgePopup" class="judge-popup">良！</div>
+      <div style="font-size:0.82rem; font-weight:700; color:var(--text-sub); margin-bottom:10px;">
+        PLAYERS (<span id="playerCountDisplay">1</span> / 4)
+      </div>
+      <div id="waitingPlayerList" class="roster-grid"></div>
+
+      <button id="btnStartGame" class="btn btn-emerald" disabled>2人以上揃うと開始できます</button>
+    </section>
+
+    <!-- 3. 対戦画面 -->
+    <section id="screenGame" class="glass-panel hidden">
+      <div id="gameHud" class="hud-grid"></div>
+
+      <div class="stage-banner">
+        <div id="phaseTitle" class="stage-title">STANDBY...</div>
+        <div id="phaseSub" class="stage-desc">まもなく開始します</div>
+
+        <div class="metro-strip">
+          <div class="measure-pill" id="barProgressDisplay">READY</div>
+          <div class="beat-nodes">
+            <div class="beat-node" id="lamp1">1</div>
+            <div class="beat-node" id="lamp2">2</div>
+            <div class="beat-node" id="lamp3">3</div>
+            <div class="beat-node" id="lamp4">4</div>
+          </div>
+        </div>
       </div>
 
-      <div id="turnResultArea" class="result-box hidden"></div>
+      <div class="lane-frame">
+        <canvas id="rhythmCanvas"></canvas>
+        <div id="judgePopup" class="judge-float">PERFECT</div>
+      </div>
 
-      <div id="drumControlArea" class="drum-controls">
-        <button id="btnDon" class="drum-btn drum-don" disabled>
-          ドン！（赤）
-          <span class="key-hint">[F] / [J] / [Space]</span>
-        </button>
-        <button id="btnKa" class="drum-btn drum-ka" disabled>
-          カッ！（青）
-          <span class="key-hint">[D] / [K]</span>
+      <div id="turnResultArea" class="summary-panel hidden"></div>
+
+      <div class="pad-deck">
+        <button id="btnBeat" class="pulse-pad" disabled>
+          <span class="pulse-pad-main">BEAT TAP</span>
+          <span class="pulse-pad-hint">画面タップ または [Space] / [F] / [J] / [D] / [K]</span>
         </button>
       </div>
-    </div>
+    </section>
 
     <!-- 4. 最終結果画面 -->
-    <div id="screenGameOver" class="card hidden">
-      <div class="winner-banner">
-        <div style="font-size:0.9rem; color:var(--accent-gold); font-weight:bold;">GAME SET!</div>
-        <h2 id="winnerText" style="margin:8px 0; font-size:1.8rem;">勝者: ---</h2>
-        <div id="loserText" style="font-size:0.9rem; color:var(--text-muted);"></div>
+    <section id="screenGameOver" class="glass-panel hidden">
+      <div class="victory-hero">
+        <div style="font-family:var(--font-display); font-size:0.82rem; letter-spacing:3px; color:var(--gold); font-weight:800;">
+          MATCH COMPLETE
+        </div>
+        <h2 id="winnerText" style="margin:10px 0 6px; font-size:1.75rem;">WINNER: ---</h2>
+        <div id="loserText" style="font-size:0.88rem; color:var(--text-sub);"></div>
       </div>
 
-      <div id="finalRankingList" class="result-box" style="margin-bottom:18px;"></div>
+      <div id="finalRankingList" class="summary-panel"></div>
 
-      <button id="btnBackToWaiting" class="btn btn-primary">待機部屋に戻る</button>
-    </div>
+      <button id="btnBackToWaiting" class="btn btn-cyan">待機部屋に戻る</button>
+    </section>
   </div>
 
   <script type="module">
@@ -673,7 +937,6 @@
       off
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-    // 指定されたFirebase設定
     const firebaseConfig = {
       apiKey: "AIzaSyDOJMMM9mlLPv-v-FY38NgyEn197HfuNz8",
       authDomain: "project-3274200529122638548.firebaseapp.com",
@@ -701,7 +964,7 @@
       }
     }
 
-    // メトロノーム音 (1,2,3拍はクリック、4拍目は「ピ！」音)
+    // メトロノーム音 (1,2,3拍はクリック、予備4拍目は合図の「ピ！」音)
     function playMetronomeSound(beatInBar, isCountIn = false) {
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
@@ -709,9 +972,8 @@
       const gain = audioCtx.createGain();
 
       if (beatInBar === 4 && isCountIn) {
-        // 4拍目の合図音「ピ！」
         osc.type = "sine";
-        osc.frequency.setValueAtTime(1480, now);
+        osc.frequency.setValueAtTime(1520, now);
         gain.gain.setValueAtTime(0.32, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.connect(gain);
@@ -719,10 +981,9 @@
         osc.start(now);
         osc.stop(now + 0.15);
       } else {
-        // 通常の拍子音 (1拍目は少し高め)
         osc.type = "triangle";
         osc.frequency.setValueAtTime(beatInBar === 1 ? 880 : 620, now);
-        gain.gain.setValueAtTime(beatInBar === 1 ? 0.22 : 0.15, now);
+        gain.gain.setValueAtTime(beatInBar === 1 ? 0.22 : 0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -731,46 +992,40 @@
       }
     }
 
-    // 太鼓「ドン」音
-    function playDonSound() {
+    // 単一ビート打撃音（パンチの効いたパーカッションシンセ音）
+    function playBeatHitSound() {
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
+
+      // 低域アタック
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(160, now);
-      osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
-
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.13);
       gain.gain.setValueAtTime(0.65, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.19);
-    }
+      osc.stop(now + 0.16);
 
-    // 太鼓「カッ」音
-    function playKaSound() {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(760, now);
-      osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
-
-      gain.gain.setValueAtTime(0.28, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
+      // 高域クリック成分（リズムの輪郭を明瞭にする）
+      const clickOsc = audioCtx.createOscillator();
+      const clickGain = audioCtx.createGain();
+      clickOsc.type = "triangle";
+      clickOsc.frequency.setValueAtTime(980, now);
+      clickOsc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+      clickGain.gain.setValueAtTime(0.25, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      clickOsc.connect(clickGain);
+      clickGain.connect(audioCtx.destination);
+      clickOsc.start(now);
+      clickOsc.stop(now + 0.055);
     }
 
     // ==========================================
-    // 状態管理
+    // 状態管理・ユーティリティ
     // ==========================================
     const myId = "p_" + Math.random().toString(36).substring(2, 10);
     let myName = "";
@@ -778,19 +1033,18 @@
     let roomUnsubscribe = null;
     let roomData = null;
 
-    // ターン制御用ローカル変数
     let activeTurnKey = "";
     let animFrameId = null;
     let metronomeTimerIds = [];
     let isRecording = false;
     let isChildPlaying = false;
-    let phaseStartAudioTime = 0; // 4拍予備カウント開始のAudioContext時刻
+    let phaseStartAudioTime = 0;
     let recordedNotes = [];
-    let childNotesState = []; // { beat, type, hit: false, missed: false }
+    let childNotesState = [];
     let childStats = { great: 0, good: 0, miss: 0, extraMiss: 0 };
     let hitEffects = [];
+    let particles = [];
 
-    // DOM要素
     const screens = {
       lobby: document.getElementById("screenLobby"),
       waiting: document.getElementById("screenWaiting"),
@@ -801,9 +1055,27 @@
     const canvas = document.getElementById("rhythmCanvas");
     const ctx = canvas.getContext("2d");
 
+    function resizeCanvasForDPR() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvasForDPR);
+
     function showScreen(name) {
       Object.values(screens).forEach((el) => el.classList.add("hidden"));
       screens[name].classList.remove("hidden");
+      if (name === "game") {
+        requestAnimationFrame(resizeCanvasForDPR);
+      }
     }
 
     function generateRoomId() {
@@ -822,6 +1094,23 @@
         .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     }
 
+    // ライフ表示ヘルパー（5以上は ♥ × N、4以下はハート並び）
+    function formatLivesHtml(lives, maxLives = 3) {
+      const safeLives = Math.max(0, Number(lives) || 0);
+      if (safeLives >= 5) {
+        return `<span class="life-badge-compact"><span class="heart-filled">♥</span><span class="life-times">×</span><span class="life-num">${safeLives}</span></span>`;
+      }
+      if (safeLives === 0) {
+        return `<span class="life-badge-zero"><span class="heart-empty">♡</span> 0</span>`;
+      }
+      if (maxLives < 5) {
+        const filled = `<span class="heart-filled">♥</span>`.repeat(safeLives);
+        const empty = `<span class="heart-empty">♡</span>`.repeat(Math.max(0, maxLives - safeLives));
+        return `<span class="life-hearts-row">${filled}${empty}</span>`;
+      }
+      return `<span class="life-hearts-row">${`<span class="heart-filled">♥</span>`.repeat(safeLives)}</span>`;
+    }
+
     function clearTurnTimers() {
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
@@ -831,30 +1120,29 @@
       metronomeTimerIds = [];
       isRecording = false;
       isChildPlaying = false;
-      setDrumButtonsEnabled(false);
+      setBeatButtonEnabled(false);
     }
 
-    function setDrumButtonsEnabled(enabled) {
-      document.getElementById("btnDon").disabled = !enabled;
-      document.getElementById("btnKa").disabled = !enabled;
+    function setBeatButtonEnabled(enabled) {
+      document.getElementById("btnBeat").disabled = !enabled;
     }
 
     function updateBeatLamps(beatNum, isCountIn = false) {
       for (let i = 1; i <= 4; i++) {
         const lamp = document.getElementById("lamp" + i);
-        lamp.classList.remove("active", "active-pi");
+        lamp.classList.remove("lit", "lit-pi");
         if (i === beatNum) {
           if (i === 4 && isCountIn) {
-            lamp.classList.add("active-pi");
+            lamp.classList.add("lit-pi");
           } else {
-            lamp.classList.add("active");
+            lamp.classList.add("lit");
           }
         }
       }
     }
 
     // ==========================================
-    // 部屋作成・参加・待機室処理
+    // 部屋作成・入室・設定同期
     // ==========================================
     document.getElementById("btnCreateRoom").addEventListener("click", async () => {
       initAudio();
@@ -865,13 +1153,13 @@
       myName = inputName || "プレイヤー1";
       const roomId = generateRoomId();
 
-      const roomRef = ref(db, `rooms/${roomId}`);
       const initialRoom = {
         hostId: myId,
         status: "waiting",
         settings: {
           bars: 2,
-          bpm: 120
+          bpm: 120,
+          maxLives: 3
         },
         players: {
           [myId]: {
@@ -883,7 +1171,7 @@
       };
 
       try {
-        await set(roomRef, initialRoom);
+        await set(ref(db, `rooms/${roomId}`), initialRoom);
         enterRoom(roomId);
       } catch (e) {
         errEl.textContent = "通信エラー: Firebase設定を確認してください (" + e.message + ")";
@@ -901,9 +1189,8 @@
         return;
       }
 
-      const roomRef = ref(db, `rooms/${roomId}`);
       try {
-        const snap = await get(roomRef);
+        const snap = await get(ref(db, `rooms/${roomId}`));
         if (!snap.exists()) {
           errEl.textContent = "指定された対戦IDの部屋が見つかりません。";
           return;
@@ -921,10 +1208,11 @@
 
         const inputName = document.getElementById("playerNameInput").value.trim();
         myName = inputName || `プレイヤー${players.length + 1}`;
+        const startLives = data.settings?.maxLives || 3;
 
         await set(ref(db, `rooms/${roomId}/players/${myId}`), {
           name: myName,
-          lives: 3,
+          lives: startLives,
           joinedAt: Date.now()
         });
 
@@ -938,11 +1226,9 @@
       currentRoomId = roomId;
       document.getElementById("displayRoomId").textContent = roomId;
 
-      const myPlayerRef = ref(db, `rooms/${roomId}/players/${myId}`);
-      onDisconnect(myPlayerRef).remove();
+      onDisconnect(ref(db, `rooms/${roomId}/players/${myId}`)).remove();
 
-      const roomRef = ref(db, `rooms/${roomId}`);
-      roomUnsubscribe = onValue(roomRef, (snap) => {
+      roomUnsubscribe = onValue(ref(db, `rooms/${roomId}`), (snap) => {
         if (!snap.exists()) {
           leaveRoomLocal("部屋が解散されました。");
           return;
@@ -971,13 +1257,13 @@
       if (!currentRoomId) return;
       const roomId = currentRoomId;
       const isHost = roomData && roomData.hostId === myId;
-      const players = getOrderedPlayers(roomData?.players).filter((p) => p.id !== myId);
+      const remaining = getOrderedPlayers(roomData?.players).filter((p) => p.id !== myId);
 
       await remove(ref(db, `rooms/${roomId}/players/${myId}`));
-      if (players.length === 0) {
+      if (remaining.length === 0) {
         await remove(ref(db, `rooms/${roomId}`));
       } else if (isHost) {
-        await update(ref(db, `rooms/${roomId}`), { hostId: players[0].id });
+        await update(ref(db, `rooms/${roomId}`), { hostId: remaining[0].id });
       }
       leaveRoomLocal();
     });
@@ -987,11 +1273,11 @@
       navigator.clipboard.writeText(currentRoomId);
       const btn = document.getElementById("btnCopyId");
       btn.textContent = "コピー完了!";
-      setTimeout(() => (btn.textContent = "コピー"), 1500);
+      setTimeout(() => (btn.textContent = "IDをコピー"), 1500);
     });
 
-    // ホスト設定変更（小節数・BPM）
-    document.querySelectorAll(".bar-btn").forEach((btn) => {
+    // ホスト設定: 小節数 (1〜4)
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!roomData || roomData.hostId !== myId) return;
         const bars = parseInt(btn.dataset.bars, 10);
@@ -999,27 +1285,57 @@
       });
     });
 
+    // ホスト設定: BPM (72〜180)
     const bpmSlider = document.getElementById("bpmSlider");
-    bpmSlider.addEventListener("input", (e) => {
-      document.getElementById("bpmValueDisplay").textContent = e.target.value;
-    });
-    bpmSlider.addEventListener("change", (e) => {
-      if (!roomData || roomData.hostId !== myId) return;
-      const bpm = Math.min(180, Math.max(72, parseInt(e.target.value, 10)));
-      update(ref(db, `rooms/${currentRoomId}/settings`), { bpm });
-    });
+    const bpmNumberInput = document.getElementById("bpmNumberInput");
 
-    // ゲーム開始ボタン
+    function commitBpmSetting(rawVal) {
+      if (!roomData || roomData.hostId !== myId) return;
+      const bpm = Math.min(180, Math.max(72, parseInt(rawVal, 10) || 120));
+      bpmSlider.value = bpm;
+      bpmNumberInput.value = bpm;
+      update(ref(db, `rooms/${currentRoomId}/settings`), { bpm });
+    }
+
+    bpmSlider.addEventListener("input", (e) => {
+      bpmNumberInput.value = e.target.value;
+    });
+    bpmSlider.addEventListener("change", (e) => commitBpmSetting(e.target.value));
+    bpmNumberInput.addEventListener("change", (e) => commitBpmSetting(e.target.value));
+
+    // ホスト設定: 初期ライフ (1〜100)
+    const lifeSlider = document.getElementById("lifeSlider");
+    const lifeNumberInput = document.getElementById("lifeNumberInput");
+
+    function commitLifeSetting(rawVal) {
+      if (!roomData || roomData.hostId !== myId) return;
+      const maxLives = Math.min(100, Math.max(1, parseInt(rawVal, 10) || 3));
+      lifeSlider.value = maxLives;
+      lifeNumberInput.value = maxLives;
+      document.getElementById("lifePreviewBadge").innerHTML = formatLivesHtml(maxLives, maxLives);
+      update(ref(db, `rooms/${currentRoomId}/settings`), { maxLives });
+    }
+
+    lifeSlider.addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10);
+      lifeNumberInput.value = val;
+      document.getElementById("lifePreviewBadge").innerHTML = formatLivesHtml(val, val);
+    });
+    lifeSlider.addEventListener("change", (e) => commitLifeSetting(e.target.value));
+    lifeNumberInput.addEventListener("change", (e) => commitLifeSetting(e.target.value));
+
+    // ゲーム開始
     document.getElementById("btnStartGame").addEventListener("click", async () => {
       if (!roomData || roomData.hostId !== myId) return;
       const players = getOrderedPlayers(roomData.players);
       if (players.length < 2) return;
 
+      const maxLives = Math.min(100, Math.max(1, Number(roomData.settings?.maxLives) || 3));
       const resetPlayers = {};
       players.forEach((p) => {
         resetPlayers[p.id] = {
           name: p.name,
-          lives: 3,
+          lives: maxLives,
           joinedAt: p.joinedAt
         };
       });
@@ -1041,9 +1357,10 @@
       if (!roomData) return;
       if (roomData.hostId === myId) {
         const players = getOrderedPlayers(roomData.players);
+        const maxLives = Math.min(100, Math.max(1, Number(roomData.settings?.maxLives) || 3));
         const resetPlayers = {};
         players.forEach((p) => {
-          resetPlayers[p.id] = { name: p.name, lives: 3, joinedAt: p.joinedAt };
+          resetPlayers[p.id] = { name: p.name, lives: maxLives, joinedAt: p.joinedAt };
         });
         await update(ref(db, `rooms/${currentRoomId}`), {
           status: "waiting",
@@ -1056,12 +1373,11 @@
     });
 
     // ==========================================
-    // 部屋のリアルタイム更新ハンドラ
+    // 部屋のリアルタイム更新
     // ==========================================
     function handleRoomUpdate(data) {
       const players = getOrderedPlayers(data.players);
 
-      // ホスト不在時の自動引き継ぎ
       if (players.length > 0 && !data.players[data.hostId] && players[0].id === myId) {
         update(ref(db, `rooms/${currentRoomId}`), { hostId: myId });
       }
@@ -1085,19 +1401,39 @@
 
     function renderWaitingRoom(data, players) {
       const isHost = data.hostId === myId;
-      const settings = data.settings || { bars: 2, bpm: 120 };
+      const settings = {
+        bars: 2,
+        bpm: 120,
+        maxLives: 3,
+        ...(data.settings || {})
+      };
 
-      document.querySelectorAll(".bar-btn").forEach((btn) => {
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
         btn.disabled = !isHost;
         btn.classList.toggle("active", parseInt(btn.dataset.bars, 10) === settings.bars);
       });
 
       bpmSlider.disabled = !isHost;
-      bpmSlider.value = settings.bpm;
-      document.getElementById("bpmValueDisplay").textContent = settings.bpm;
+      bpmNumberInput.disabled = !isHost;
+      if (document.activeElement !== bpmNumberInput) {
+        bpmSlider.value = settings.bpm;
+        bpmNumberInput.value = settings.bpm;
+      }
+
+      lifeSlider.disabled = !isHost;
+      lifeNumberInput.disabled = !isHost;
+      if (document.activeElement !== lifeNumberInput) {
+        lifeSlider.value = settings.maxLives;
+        lifeNumberInput.value = settings.maxLives;
+      }
+      document.getElementById("lifePreviewBadge").innerHTML = formatLivesHtml(
+        settings.maxLives,
+        settings.maxLives
+      );
+
       document.getElementById("hostSettingNote").textContent = isHost
-        ? "（あなたが設定できます）"
-        : "（ホストが設定中...）";
+        ? "あなたがルールを変更できます"
+        : "ホストがルールを設定中";
 
       document.getElementById("playerCountDisplay").textContent = players.length;
       const listEl = document.getElementById("waitingPlayerList");
@@ -1107,30 +1443,27 @@
         const p = players[i];
         const div = document.createElement("div");
         if (p) {
-          div.className = "player-slot";
+          div.className = "roster-card";
           div.innerHTML = `
             <span>
               <strong>${escapeHtml(p.name)}</strong>${p.id === myId ? " (自分)" : ""}
-              ${p.id === data.hostId ? '<span class="host-tag">HOST</span>' : ""}
+              ${p.id === data.hostId ? '<span class="badge-host">HOST</span>' : ""}
             </span>
-            <span style="color:var(--accent-green); font-size:0.8rem;">READY</span>
+            <span class="badge-ready">READY</span>
           `;
         } else {
-          div.className = "player-slot empty";
-          div.innerHTML = `<span>空きスロット</span><span>---</span>`;
+          div.className = "roster-card empty";
+          div.innerHTML = `<span>EMPTY SLOT</span><span>---</span>`;
         }
         listEl.appendChild(div);
       }
 
       const startBtn = document.getElementById("btnStartGame");
+      startBtn.disabled = !isHost || players.length < 2;
       if (isHost) {
-        startBtn.classList.remove("hidden");
-        startBtn.disabled = players.length < 2;
         startBtn.textContent =
-          players.length < 2 ? "2人以上揃うと開始できます" : `対戦スタート！（${players.length}人）`;
+          players.length < 2 ? "2人以上揃うと開始できます" : `対戦スタート（${players.length}人）`;
       } else {
-        startBtn.classList.remove("hidden");
-        startBtn.disabled = true;
         startBtn.textContent = "ホストの開始を待っています...";
       }
     }
@@ -1139,20 +1472,20 @@
       const hudEl = document.getElementById("gameHud");
       const turn = data.turn || { parentIndex: 0 };
       const parentPlayer = players[turn.parentIndex % players.length];
+      const maxLives = data.settings?.maxLives || 3;
 
       hudEl.innerHTML = players
         .map((p) => {
           const isParent = parentPlayer && p.id === parentPlayer.id;
-          const hearts = "♥".repeat(Math.max(0, p.lives)) + "♡".repeat(Math.max(0, 3 - p.lives));
           return `
-            <div class="hud-player ${isParent ? "is-parent" : ""} ${p.lives <= 0 ? "is-dead" : ""}">
-              <div class="hud-name">
-                <span>${escapeHtml(p.name)}${p.id === myId ? "(自分)" : ""}</span>
-                <span class="role-badge ${isParent ? "role-parent" : "role-child"}">
+            <div class="hud-card ${isParent ? "active-parent" : ""} ${p.lives <= 0 ? "eliminated" : ""}">
+              <div class="hud-top">
+                <span class="hud-player-name">${escapeHtml(p.name)}${p.id === myId ? " (自分)" : ""}</span>
+                <span class="role-pill ${isParent ? "parent" : "child"}">
                   ${isParent ? "親" : "子"}
                 </span>
               </div>
-              <div class="hearts">${hearts}</div>
+              <div>${formatLivesHtml(p.lives, maxLives)}</div>
             </div>
           `;
         })
@@ -1160,7 +1493,7 @@
     }
 
     // ==========================================
-    // ターン進行エンジン（親録音 -> 子演奏 -> 結果判定）
+    // ターン制御エンジン
     // ==========================================
     function handleTurnState(data, players) {
       const turn = data.turn;
@@ -1173,7 +1506,6 @@
       const isHost = data.hostId === myId;
       const turnKey = `${turn.number}_${turn.phase}`;
 
-      // 結果集約チェック（ホストが全子の回答完了を検知して判定フェーズへ進める）
       if (isHost && turn.phase === "child_play" && turn.results) {
         const expectedChildren = players.filter((p) => p.id !== parentPlayer.id);
         const submittedCount = expectedChildren.filter((c) => turn.results[c.id]).length;
@@ -1186,9 +1518,10 @@
       if (activeTurnKey === turnKey) return;
       activeTurnKey = turnKey;
       clearTurnTimers();
+      resizeCanvasForDPR();
 
-      const settings = data.settings || { bars: 2, bpm: 120 };
-      const beatDuration = 60 / settings.bpm; // 1拍の秒数
+      const settings = { bars: 2, bpm: 120, maxLives: 3, ...(data.settings || {}) };
+      const beatDuration = 60 / settings.bpm;
       const totalPlayBeats = settings.bars * 4;
 
       if (turn.phase === "parent_record") {
@@ -1199,33 +1532,31 @@
         const notes = turn.notes || [];
         startChildPlayPhase(isParent, parentPlayer, notes, settings.bars, beatDuration, totalPlayBeats);
       } else if (turn.phase === "turn_result") {
-        renderTurnResultPhase(data, players, parentPlayer, isHost);
+        renderTurnResultPhase(data, players, isHost);
       }
     }
 
-    // ------------------------------------------
-    // フェーズ1: 親のリズム作成
-    // ------------------------------------------
+    // フェーズ1: 親のリズム録音
     function startParentRecordPhase(isParent, parentPlayer, bars, beatDuration, totalPlayBeats) {
       initAudio();
       recordedNotes = [];
       hitEffects = [];
+      particles = [];
       phaseStartAudioTime = audioCtx.currentTime + 0.15;
 
       const titleEl = document.getElementById("phaseTitle");
       const subEl = document.getElementById("phaseSub");
 
       if (isParent) {
-        titleEl.textContent = "【あなたのターン：親】リズムを作ろう！";
-        titleEl.style.color = "var(--accent-gold)";
+        titleEl.textContent = "【あなたのターン：親】リズムを刻もう！";
+        titleEl.style.color = "var(--gold)";
         subEl.textContent = "1・2・3・4（ピ！）の合図の直後から、メトロノームに合わせて叩いてください";
       } else {
         titleEl.textContent = `【親：${escapeHtml(parentPlayer.name)}】リズム作成中...`;
         titleEl.style.color = "var(--text-main)";
-        subEl.textContent = "親が作るリズムをよく聴いて覚えよう！";
+        subEl.textContent = "親が刻むビートをよく聴いてタイミングを覚えよう！";
       }
 
-      // 全拍のメトロノームスケジュール (予備4拍 + 本番 totalPlayBeats 拍)
       const totalBeats = 4 + totalPlayBeats;
       for (let b = 0; b < totalBeats; b++) {
         const beatTime = phaseStartAudioTime + b * beatDuration;
@@ -1240,15 +1571,15 @@
 
           const badge = document.getElementById("barProgressDisplay");
           if (isCountIn) {
-            badge.textContent = beatInBar === 4 ? "ピ！次から開始！" : `カウント ${beatInBar}`;
+            badge.textContent = beatInBar === 4 ? "4 (ピ！) START" : `COUNT ${beatInBar}`;
             if (beatInBar === 4 && isParent) {
-              setDrumButtonsEnabled(true);
+              setBeatButtonEnabled(true);
               isRecording = true;
             }
           } else {
-            badge.textContent = `${currentBar} / ${bars} 小節目`;
+            badge.textContent = `BAR ${currentBar} / ${bars}`;
             if (isParent) {
-              setDrumButtonsEnabled(true);
+              setBeatButtonEnabled(true);
               isRecording = true;
             }
           }
@@ -1256,14 +1587,13 @@
         metronomeTimerIds.push(tid);
       }
 
-      // 録音終了タイマー
       const endAudioTime = phaseStartAudioTime + totalBeats * beatDuration + 0.08;
       const endDelayMs = Math.max(0, (endAudioTime - audioCtx.currentTime) * 1000);
       const endTid = setTimeout(async () => {
         isRecording = false;
-        setDrumButtonsEnabled(false);
+        setBeatButtonEnabled(false);
         updateBeatLamps(0);
-        document.getElementById("barProgressDisplay").textContent = "完了！";
+        document.getElementById("barProgressDisplay").textContent = "RECORDED";
 
         if (isParent && currentRoomId) {
           await update(ref(db, `rooms/${currentRoomId}/turn`), {
@@ -1275,11 +1605,10 @@
       }, endDelayMs);
       metronomeTimerIds.push(endTid);
 
-      // Canvas描画ループ（親用タイムライン）
       function renderParentLoop() {
         const now = audioCtx.currentTime;
-        const elapsedBeats = (now - phaseStartAudioTime) / beatDuration; // 0〜4:予備, 4〜4+totalPlayBeats:本番
-        drawParentCanvas(elapsedBeats, totalPlayBeats, bars);
+        const elapsedBeats = (now - phaseStartAudioTime) / beatDuration;
+        drawParentCanvas(elapsedBeats, totalPlayBeats);
         if (elapsedBeats <= totalBeats + 0.5) {
           animFrameId = requestAnimationFrame(renderParentLoop);
         }
@@ -1287,16 +1616,14 @@
       animFrameId = requestAnimationFrame(renderParentLoop);
     }
 
-    // ------------------------------------------
-    // フェーズ2: 子のリズム再現（太鼓の達人風）
-    // ------------------------------------------
+    // フェーズ2: 子のリズム再現（太鼓風スクロールレーン）
     function startChildPlayPhase(isParent, parentPlayer, notes, bars, beatDuration, totalPlayBeats) {
       initAudio();
       hitEffects = [];
+      particles = [];
       childStats = { great: 0, good: 0, miss: 0, extraMiss: 0 };
       childNotesState = notes.map((n) => ({
         beat: n.beat,
-        type: n.type,
         hit: false,
         missed: false
       }));
@@ -1308,14 +1635,14 @@
 
       if (isParent) {
         titleEl.textContent = "【あなたは親】子たちの演奏を観戦中！";
-        titleEl.style.color = "var(--accent-gold)";
-        subEl.textContent = `全 ${notes.length} 音符のお手本を子たちが再現中...`;
-        setDrumButtonsEnabled(false);
+        titleEl.style.color = "var(--gold)";
+        subEl.textContent = `全 ${notes.length} ビートのお手本を子たちが再現中...`;
+        setBeatButtonEnabled(false);
       } else {
         titleEl.textContent = "【あなたのターン：子】お手本通りに叩け！";
-        titleEl.style.color = "var(--accent-ka)";
-        subEl.textContent = "「START」線が左の丸に重なった瞬間からスタート！";
-        setDrumButtonsEnabled(true);
+        titleEl.style.color = "var(--cyan)";
+        subEl.textContent = "「START」ラインが左の判定リングに重なった瞬間からスタート！";
+        setBeatButtonEnabled(true);
         isChildPlaying = true;
       }
 
@@ -1332,25 +1659,23 @@
           updateBeatLamps(beatInBar, isCountIn);
           const badge = document.getElementById("barProgressDisplay");
           if (isCountIn) {
-            badge.textContent = beatInBar === 4 ? "ピ！START!" : `準備 ${beatInBar}`;
+            badge.textContent = beatInBar === 4 ? "4 (ピ！) GO!" : `READY ${beatInBar}`;
           } else {
-            badge.textContent = `${currentBar} / ${bars} 小節目`;
+            badge.textContent = `BAR ${currentBar} / ${bars}`;
           }
         }, delayMs);
         metronomeTimerIds.push(tid);
       }
 
-      // 終了＆スコア送信タイマー（最後の判定猶予 +0.35秒）
       const endAudioTime = phaseStartAudioTime + totalBeats * beatDuration + 0.35;
       const endDelayMs = Math.max(0, (endAudioTime - audioCtx.currentTime) * 1000);
       const endTid = setTimeout(async () => {
         isChildPlaying = false;
-        setDrumButtonsEnabled(false);
+        setBeatButtonEnabled(false);
         updateBeatLamps(0);
-        document.getElementById("barProgressDisplay").textContent = "集計中...";
+        document.getElementById("barProgressDisplay").textContent = "JUDGING";
 
         if (!isParent && currentRoomId) {
-          // 未処理ノーツをmissカウント
           childNotesState.forEach((n) => {
             if (!n.hit && !n.missed) {
               n.missed = true;
@@ -1377,20 +1702,17 @@
       }, endDelayMs);
       metronomeTimerIds.push(endTid);
 
-      // 太鼓レーン描画ループ
       function renderChildLoop() {
         const now = audioCtx.currentTime;
-        // playBeat: 0.0 が演奏開始瞬間（予備4拍経過後）
         const playBeat = (now - (phaseStartAudioTime + 4 * beatDuration)) / beatDuration;
 
-        // 見逃し判定（0.20秒過ぎたら不可）
         if (!isParent && isChildPlaying) {
           const missThresholdBeats = 0.2 / beatDuration;
           childNotesState.forEach((n) => {
             if (!n.hit && !n.missed && playBeat - n.beat > missThresholdBeats) {
               n.missed = true;
               childStats.miss++;
-              showJudgePopup("不可", "#a4b0be");
+              showJudgePopup("MISS", "#8f9ec9");
             }
           });
         }
@@ -1403,20 +1725,31 @@
       animFrameId = requestAnimationFrame(renderChildLoop);
     }
 
-    // ------------------------------------------
-    // ドラム入力処理（親の録音 & 子の判定）
-    // ------------------------------------------
-    function handleDrumHit(type) {
-      if (!audioCtx) return;
-      if (type === "don") {
-        playDonSound();
-      } else {
-        playKaSound();
+    // ==========================================
+    // 単一ビート入力ハンドラ
+    // ==========================================
+    function spawnHitParticles(x, y, color) {
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+        const speed = 1.8 + Math.random() * 3.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color
+        });
       }
+    }
 
-      const btn = type === "don" ? document.getElementById("btnDon") : document.getElementById("btnKa");
-      btn.classList.add("pressed");
-      setTimeout(() => btn.classList.remove("pressed"), 80);
+    function handleBeatTap() {
+      if (!audioCtx) return;
+      playBeatHitSound();
+
+      const btn = document.getElementById("btnBeat");
+      btn.classList.add("hit");
+      setTimeout(() => btn.classList.remove("hit"), 75);
 
       const settings = roomData?.settings || { bars: 2, bpm: 120 };
       const beatDuration = 60 / settings.bpm;
@@ -1426,25 +1759,21 @@
 
       // 親の録音中
       if (isRecording) {
-        // 開始直前のわずかなフライング(-0.15拍)は0.00拍に補正
         const clampedBeat = Math.max(0, Math.min(totalPlayBeats - 0.05, playBeat));
         if (playBeat >= -0.2 && playBeat <= totalPlayBeats + 0.1) {
           recordedNotes.push({
-            beat: Math.round(clampedBeat * 100) / 100,
-            type
+            beat: Math.round(clampedBeat * 100) / 100
           });
-          hitEffects.push({ time: now, type });
+          hitEffects.push({ time: now, color: "#00f0ff" });
         }
         return;
       }
 
       // 子の演奏中
       if (isChildPlaying) {
-        hitEffects.push({ time: now, type });
         const goodWindowBeats = 0.18 / beatDuration;
         const greatWindowBeats = 0.09 / beatDuration;
 
-        // 最も近い未ヒットノーツを探す
         let targetNote = null;
         let minDiff = Infinity;
         for (const n of childNotesState) {
@@ -1456,26 +1785,26 @@
           }
         }
 
+        const rect = canvas.getBoundingClientRect();
+        const centerY = rect.height / 2 + 8;
+
         if (targetNote) {
-          if (targetNote.type === type) {
-            targetNote.hit = true;
-            if (minDiff <= greatWindowBeats) {
-              childStats.great++;
-              showJudgePopup("良！", "#ffd32a");
-            } else {
-              childStats.good++;
-              showJudgePopup("可", "#2ed573");
-            }
+          targetNote.hit = true;
+          if (minDiff <= greatWindowBeats) {
+            childStats.great++;
+            hitEffects.push({ time: now, color: "#ffbe0b" });
+            spawnHitParticles(96, centerY, "#ffbe0b");
+            showJudgePopup("PERFECT!", "#ffbe0b");
           } else {
-            // 種類間違い（ドンとカッ逆）
-            targetNote.missed = true;
-            childStats.miss++;
-            showJudgePopup("色違い！", "#ff4757");
+            childStats.good++;
+            hitEffects.push({ time: now, color: "#00f0ff" });
+            spawnHitParticles(96, centerY, "#00f0ff");
+            showJudgePopup("GOOD", "#00f0ff");
           }
         } else if (playBeat >= -0.3 && playBeat <= totalPlayBeats + 0.3) {
-          // 空打ちペナルティ
           childStats.extraMiss++;
-          showJudgePopup("空打ち！", "#ff6b81");
+          hitEffects.push({ time: now, color: "#ff2a85" });
+          showJudgePopup("EMPTY!", "#ff2a85");
         }
       }
     }
@@ -1485,44 +1814,31 @@
       const el = document.getElementById("judgePopup");
       el.textContent = text;
       el.style.color = color;
-      el.classList.remove("show");
+      el.classList.remove("visible");
       void el.offsetWidth;
-      el.classList.add("show");
+      el.classList.add("visible");
       clearTimeout(judgeTimeout);
-      judgeTimeout = setTimeout(() => el.classList.remove("show"), 350);
+      judgeTimeout = setTimeout(() => el.classList.remove("visible"), 340);
     }
 
-    // タッチ・マウスイベント（遅延防止のため pointerdown 使用）
-    document.getElementById("btnDon").addEventListener("pointerdown", (e) => {
+    document.getElementById("btnBeat").addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (!e.currentTarget.disabled) handleDrumHit("don");
+      if (!e.currentTarget.disabled) handleBeatTap();
     });
 
-    document.getElementById("btnKa").addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (!e.currentTarget.disabled) handleDrumHit("ka");
-    });
-
-    // キーボード操作
     window.addEventListener("keydown", (e) => {
       if (e.repeat) return;
-      const code = e.code;
-      if (code === "KeyF" || code === "KeyJ" || code === "Space") {
-        if (!document.getElementById("btnDon").disabled) {
+      if (["Space", "KeyF", "KeyJ", "KeyD", "KeyK", "Enter"].includes(e.code)) {
+        if (!document.getElementById("btnBeat").disabled) {
           e.preventDefault();
-          handleDrumHit("don");
-        }
-      } else if (code === "KeyD" || code === "KeyK") {
-        if (!document.getElementById("btnKa").disabled) {
-          e.preventDefault();
-          handleDrumHit("ka");
+          handleBeatTap();
         }
       }
     });
 
-    // ------------------------------------------
-    // フェーズ3: 結果計算＆ライフ減少処理
-    // ------------------------------------------
+    // ==========================================
+    // 結果計算・勝敗判定
+    // ==========================================
     async function evaluateTurnResults(data, players, parentPlayer) {
       const turn = data.turn;
       const notes = turn.notes || [];
@@ -1539,13 +1855,12 @@
       });
 
       if (notes.length === 0) {
-        // 親が1つもリズムを叩かなかった場合は親のライフ-1
         updatedPlayers[parentPlayer.id].lives = Math.max(0, updatedPlayers[parentPlayer.id].lives - 1);
         summary.push({
           id: parentPlayer.id,
           name: parentPlayer.name,
           role: "親",
-          text: "無入力ペナルティ",
+          text: "リズム未入力ペナルティ",
           damage: true
         });
       } else {
@@ -1560,7 +1875,7 @@
             id: p.id,
             name: p.name,
             role: "子",
-            text: `精度 ${res.accuracy}% (良:${res.great} 可:${res.good} 不可:${res.miss})`,
+            text: `精度 ${res.accuracy}% (PERFECT:${res.great} / GOOD:${res.good} / MISS:${res.miss})`,
             damage: failed
           });
         });
@@ -1573,12 +1888,12 @@
       });
     }
 
-    function renderTurnResultPhase(data, players, parentPlayer, isHost) {
+    function renderTurnResultPhase(data, players, isHost) {
       const titleEl = document.getElementById("phaseTitle");
       const subEl = document.getElementById("phaseSub");
-      titleEl.textContent = "ターン結果発表！";
-      titleEl.style.color = "var(--accent-green)";
-      subEl.textContent = "精度70%未満のプレイヤーはライフを1失います";
+      titleEl.textContent = "TURN RESULT";
+      titleEl.style.color = "var(--emerald)";
+      subEl.textContent = "精度 70% 未満でライフ -1";
 
       const resultArea = document.getElementById("turnResultArea");
       resultArea.classList.remove("hidden");
@@ -1587,21 +1902,22 @@
       resultArea.innerHTML = summary
         .map(
           (item) => `
-          <div class="result-row">
+          <div class="summary-item">
             <div>
               <strong>${escapeHtml(item.name)}</strong>
-              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">(${item.role})</span>
-              <div style="font-size:0.85rem; color:var(--text-muted);">${escapeHtml(item.text)}</div>
+              <span style="font-size:0.78rem; color:var(--text-sub); margin-left:6px;">(${item.role})</span>
+              <div style="font-size:0.82rem; color:var(--text-sub); margin-top:2px;">${escapeHtml(item.text)}</div>
             </div>
-            <div style="font-weight:bold; color:${item.damage ? "#ff4757" : "#2ed573"};">
-              ${item.damage ? "ライフ -1 💔" : "クリア！ ✨"}
+            <div style="font-family:var(--font-display); font-weight:900; font-size:0.92rem; color:${
+              item.damage ? "var(--magenta)" : "var(--emerald)"
+            };">
+              ${item.damage ? "LIFE -1" : "CLEAR"}
             </div>
           </div>
         `
         )
         .join("");
 
-      // ホストが3.5秒後に勝敗判定または次の親へ進行
       if (isHost) {
         const nextTid = setTimeout(async () => {
           const deadPlayers = players.filter((p) => p.lives <= 0);
@@ -1628,27 +1944,29 @@
     }
 
     function renderGameOver(data, players) {
+      const maxLives = data.settings?.maxLives || 3;
       const sorted = [...players].sort((a, b) => b.lives - a.lives);
       const losers = players.filter((p) => p.lives <= 0);
       const topLives = sorted[0]?.lives || 0;
       const winners = sorted.filter((p) => p.lives === topLives && p.lives > 0);
 
       document.getElementById("winnerText").textContent =
-        winners.length > 0 ? `勝者: ${winners.map((w) => w.name).join(" & ")}` : "引き分け";
+        winners.length > 0 ? `WINNER: ${winners.map((w) => w.name).join(" & ")}` : "DRAW";
 
       document.getElementById("loserText").textContent =
-        losers.length > 0 ? `敗北（ライフ0）: ${losers.map((l) => l.name).join(", ")}` : "";
+        losers.length > 0 ? `ELIMINATED: ${losers.map((l) => l.name).join(", ")}` : "";
 
       document.getElementById("finalRankingList").innerHTML = sorted
-        .map((p, idx) => {
-          const hearts = "♥".repeat(Math.max(0, p.lives)) + "♡".repeat(Math.max(0, 3 - p.lives));
-          return `
-            <div class="result-row">
-              <span><strong>#${idx + 1} ${escapeHtml(p.name)}</strong></span>
-              <span style="color:var(--accent-don); font-size:1.1rem;">${hearts}</span>
-            </div>
-          `;
-        })
+        .map(
+          (p, idx) => `
+          <div class="summary-item">
+            <span><strong style="font-family:var(--font-display); color:var(--cyan); margin-right:8px;">#${
+              idx + 1
+            }</strong><strong>${escapeHtml(p.name)}</strong></span>
+            <span>${formatLivesHtml(p.lives, maxLives)}</span>
+          </div>
+        `
+        )
         .join("");
 
       const backBtn = document.getElementById("btnBackToWaiting");
@@ -1656,85 +1974,137 @@
     }
 
     // ==========================================
-    // Canvas 視覚描画（親タイムライン & 子太鼓レーン）
+    // Canvas 描画（親タイムライン & 子レーン）
     // ==========================================
-    function drawParentCanvas(elapsedBeats, totalPlayBeats, bars) {
-      const w = canvas.width;
-      const h = canvas.height;
+    function drawBeatOrb(x, y, radius, primaryColor = "#00f0ff", secondaryColor = "#0077b6") {
+      ctx.save();
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = 16;
+
+      const grad = ctx.createRadialGradient(x - radius * 0.25, y - radius * 0.25, 2, x, y, radius);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.35, primaryColor);
+      grad.addColorStop(1, secondaryColor);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(x, y, radius - 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawParentCanvas(elapsedBeats, totalPlayBeats) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width || 760;
+      const h = rect.height || 185;
       ctx.clearRect(0, 0, w, h);
 
-      const padX = 40;
+      const padX = 36;
       const trackW = w - padX * 2;
       const centerY = h / 2 + 10;
 
-      // 背景トラック
-      ctx.fillStyle = "#1a203c";
-      ctx.fillRect(padX, centerY - 34, trackW, 68);
+      // トラック背景
+      const trackGrad = ctx.createLinearGradient(padX, 0, padX + trackW, 0);
+      trackGrad.addColorStop(0, "rgba(0, 240, 255, 0.08)");
+      trackGrad.addColorStop(0.5, "rgba(25, 33, 62, 0.7)");
+      trackGrad.addColorStop(1, "rgba(255, 42, 133, 0.08)");
+      ctx.fillStyle = trackGrad;
+      ctx.fillRect(padX, centerY - 38, trackW, 76);
 
-      // 小節・拍の目盛り
+      // 小節・拍グリッド
       for (let b = 0; b <= totalPlayBeats; b++) {
         const x = padX + (b / totalPlayBeats) * trackW;
         const isBarLine = b % 4 === 0;
-        ctx.strokeStyle = isBarLine ? "rgba(255,211,42,0.7)" : "rgba(255,255,255,0.18)";
-        ctx.lineWidth = isBarLine ? 2.5 : 1;
+        ctx.strokeStyle = isBarLine ? "rgba(255, 190, 11, 0.75)" : "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = isBarLine ? 2 : 1;
         ctx.beginPath();
-        ctx.moveTo(x, centerY - 34);
-        ctx.lineTo(x, centerY + 34);
+        ctx.moveTo(x, centerY - 38);
+        ctx.lineTo(x, centerY + 38);
         ctx.stroke();
 
         if (isBarLine && b < totalPlayBeats) {
-          ctx.fillStyle = "#ffd32a";
-          ctx.font = "bold 12px sans-serif";
-          ctx.fillText(`${b / 4 + 1}小節目`, x + 4, centerY - 40);
+          ctx.fillStyle = "#ffbe0b";
+          ctx.font = "800 11px 'Orbitron', sans-serif";
+          ctx.fillText(`BAR ${b / 4 + 1}`, x + 6, centerY - 45);
         }
       }
 
-      // 録音済みノーツ描画
+      // 録音されたビート描画
       recordedNotes.forEach((n) => {
         const nx = padX + (n.beat / totalPlayBeats) * trackW;
-        drawNoteCircle(nx, centerY, n.type, 18);
+        drawBeatOrb(nx, centerY, 16, "#00f0ff", "#0077b6");
       });
 
-      // 再生ヘッド（予備カウント中は左端でカウント表示）
+      // 予備カウント中表示 or 再生ヘッド
       if (elapsedBeats < 4) {
-        const countNum = Math.floor(elapsedBeats) + 1;
-        ctx.fillStyle = "rgba(15, 18, 33, 0.78)";
+        const countNum = Math.max(1, Math.floor(elapsedBeats) + 1);
+        ctx.fillStyle = "rgba(7, 9, 19, 0.82)";
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = countNum === 4 ? "#ffd32a" : "#ffffff";
-        ctx.font = "900 44px sans-serif";
+
+        ctx.save();
         ctx.textAlign = "center";
+        ctx.fillStyle = countNum === 4 ? "#ffbe0b" : "#00f0ff";
+        ctx.shadowColor = countNum === 4 ? "rgba(255, 190, 11, 0.8)" : "rgba(0, 240, 255, 0.7)";
+        ctx.shadowBlur = 20;
+        ctx.font = "900 34px 'Orbitron', 'Noto Sans JP', sans-serif";
         ctx.fillText(
-          countNum === 4 ? "4 (ピ！) スタート！" : `準備カウント: ${Math.max(1, countNum)}`,
+          countNum === 4 ? "4 (ピ！) GO!" : `COUNT  ${countNum}`,
           w / 2,
-          h / 2 + 14
+          h / 2 + 10
         );
-        ctx.textAlign = "left";
+        ctx.restore();
       } else {
-        const playProgress = Math.min(1, Math.max(0, (elapsedBeats - 4) / totalPlayBeats));
-        const headX = padX + playProgress * trackW;
-        ctx.strokeStyle = "#2ed573";
-        ctx.lineWidth = 4;
+        const progress = Math.min(1, Math.max(0, (elapsedBeats - 4) / totalPlayBeats));
+        const headX = padX + progress * trackW;
+        ctx.save();
+        ctx.strokeStyle = "#ffbe0b";
+        ctx.shadowColor = "#ffbe0b";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(headX, centerY - 42);
-        ctx.lineTo(headX, centerY + 42);
+        ctx.moveTo(headX, centerY - 46);
+        ctx.lineTo(headX, centerY + 46);
         ctx.stroke();
+        ctx.restore();
       }
     }
 
     function drawChildTaikoCanvas(playBeat, totalPlayBeats, isParent) {
-      const w = canvas.width;
-      const h = canvas.height;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width || 760;
+      const h = rect.height || 185;
       ctx.clearRect(0, 0, w, h);
 
-      const targetX = 95; // 左側の判定枠X座標
+      const targetX = 96;
       const centerY = h / 2 + 8;
-      const pixelsPerBeat = 150; // 1拍あたりの横スクロール幅
+      const pixelsPerBeat = 155;
 
       // レーン背景
-      ctx.fillStyle = "#181d36";
-      ctx.fillRect(0, centerY - 42, w, 84);
+      const laneGrad = ctx.createLinearGradient(0, 0, w, 0);
+      laneGrad.addColorStop(0, "rgba(0, 240, 255, 0.14)");
+      laneGrad.addColorStop(0.25, "rgba(18, 25, 48, 0.85)");
+      laneGrad.addColorStop(1, "rgba(10, 14, 28, 0.95)");
+      ctx.fillStyle = laneGrad;
+      ctx.fillRect(0, centerY - 44, w, 88);
 
-      // 拍線とSTARTラインの描画（予備カウント中から右から流れてくる）
+      // 上下ネオンボーダー
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, centerY - 44);
+      ctx.lineTo(w, centerY - 44);
+      ctx.moveTo(0, centerY + 44);
+      ctx.lineTo(w, centerY + 44);
+      ctx.stroke();
+
+      // 拍線・小節線・STARTゲート
       const startBeat = Math.floor(playBeat - 1);
       const endBeat = Math.ceil(playBeat + w / pixelsPerBeat + 1);
 
@@ -1744,49 +2114,78 @@
         const isStartLine = b === 0;
         const isBarLine = b % 4 === 0;
 
-        ctx.strokeStyle = isStartLine
-          ? "#2ed573"
-          : isBarLine
-          ? "rgba(255, 211, 42, 0.55)"
-          : "rgba(255, 255, 255, 0.14)";
-        ctx.lineWidth = isStartLine ? 4 : isBarLine ? 2 : 1;
+        ctx.save();
+        if (isStartLine) {
+          ctx.strokeStyle = "#00e676";
+          ctx.shadowColor = "#00e676";
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 4;
+        } else {
+          ctx.strokeStyle = isBarLine ? "rgba(255, 190, 11, 0.5)" : "rgba(255, 255, 255, 0.12)";
+          ctx.lineWidth = isBarLine ? 2 : 1;
+        }
         ctx.beginPath();
-        ctx.moveTo(x, centerY - 42);
-        ctx.lineTo(x, centerY + 42);
+        ctx.moveTo(x, centerY - 44);
+        ctx.lineTo(x, centerY + 44);
         ctx.stroke();
 
         if (isStartLine) {
-          ctx.fillStyle = "#2ed573";
-          ctx.font = "900 13px sans-serif";
-          ctx.fillText("START!", x - 22, centerY - 48);
+          ctx.fillStyle = "#00e676";
+          ctx.font = "900 12px 'Orbitron', sans-serif";
+          ctx.fillText("START", x - 24, centerY - 51);
         }
+        ctx.restore();
       }
 
-      // 左側の判定枠（ターゲットサークル）
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.lineWidth = 4;
+      // 判定ターゲットリング
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.9)";
+      ctx.shadowColor = "rgba(0, 240, 255, 0.7)";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.arc(targetX, centerY, 26, 0, Math.PI * 2);
+      ctx.arc(targetX, centerY, 27, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(targetX, centerY, 24, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(targetX, centerY, 19, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
 
-      // ヒット時のフラッシュエフェクト
+      // 衝撃波エフェクト
       const now = audioCtx ? audioCtx.currentTime : 0;
-      hitEffects = hitEffects.filter((ef) => now - ef.time < 0.18);
+      hitEffects = hitEffects.filter((ef) => now - ef.time < 0.22);
       hitEffects.forEach((ef) => {
-        const alpha = 1 - (now - ef.time) / 0.18;
-        ctx.strokeStyle = ef.type === "don" ? `rgba(255, 71, 87, ${alpha})` : `rgba(30, 144, 255, ${alpha})`;
-        ctx.lineWidth = 6;
+        const progress = (now - ef.time) / 0.22;
+        const alpha = 1 - progress;
+        ctx.save();
+        ctx.strokeStyle = ef.color;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 5 * (1 - progress * 0.5);
         ctx.beginPath();
-        ctx.arc(targetX, centerY, 26 + (now - ef.time) * 90, 0, Math.PI * 2);
+        ctx.arc(targetX, centerY, 27 + progress * 42, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
       });
 
-      // ノーツ描画（右から左へ流れる：奥から手前へ描画するため逆順ループ）
+      // パーティクル更新・描画
+      particles = particles.filter((pt) => pt.life > 0.05);
+      particles.forEach((pt) => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life *= 0.88;
+        ctx.save();
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = pt.life;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.5 * pt.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // ノーツ描画
       for (let i = childNotesState.length - 1; i >= 0; i--) {
         const n = childNotesState[i];
         if (n.hit) continue;
@@ -1794,47 +2193,27 @@
         if (nx < -40 || nx > w + 40) continue;
 
         ctx.save();
-        if (n.missed) ctx.globalAlpha = 0.35;
-        drawNoteCircle(nx, centerY, n.type, 22);
+        if (n.missed) ctx.globalAlpha = 0.3;
+        drawBeatOrb(nx, centerY, 20, "#00f0ff", "#ff2a85");
         ctx.restore();
       }
 
-      // 予備カウント中は中央上部にわかりやすい案内表示
+      // 予備カウント中の案内表示
       if (playBeat < 0) {
         const remainBeats = Math.ceil(Math.abs(playBeat));
-        ctx.fillStyle = "#ffd32a";
-        ctx.font = "900 18px sans-serif";
+        ctx.save();
+        ctx.fillStyle = "#ffbe0b";
+        ctx.font = "800 15px 'Noto Sans JP', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(
           isParent
             ? `まもなく子たちが演奏開始... (${remainBeats})`
-            : `あと ${remainBeats} 拍でSTART線が重なります！`,
-          w / 2 + 40,
+            : `あと ${remainBeats} 拍で START ラインが判定枠に重なります`,
+          w / 2 + 45,
           24
         );
-        ctx.textAlign = "left";
+        ctx.restore();
       }
-    }
-
-    function drawNoteCircle(x, y, type, radius) {
-      ctx.fillStyle = type === "don" ? "#ff4757" : "#1e90ff";
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x, y, radius - 2, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(type === "don" ? "ドン" : "カッ", x, y);
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
     }
 
     function escapeHtml(str) {
